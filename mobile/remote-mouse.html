@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#030711" />
+  <title>Remote Mouse</title>
+  <style>
+    :root {
+      --bg: #030711;
+      --surface: #070e1d;
+      --surface-2: #0c162c;
+      --border: rgba(56, 189, 248, 0.42);
+      --text: #eaf2ff;
+      --muted: #7c93b8;
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #0a1833 0%, #030711 55%, #02050c 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      max-width: 56%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--err);
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.warn { background: var(--warn); animation: pulse 1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* UIPI / Warning Banner */
+    .banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .banner.show { display: block; }
+
+    /* Extra Mouse Strip */
+    .extra-bar {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .mini-btn:active, .mini-btn.pressed {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .mini-btn.locked {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: var(--accent-bright);
+      color: #bae6fd;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Trackpad Area */
+    .pad-wrap {
+      flex: 1;
+      min-height: 160px;
+      display: flex;
+      gap: 6px;
+      position: relative;
+    }
+
+    .trackpad {
+      flex: 1;
+      background-color: #040914;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 540' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23071124'/%3E%3Cstop offset='100%25' stop-color='%2302050d'/%3E%3C/radialGradient%3E%3ClinearGradient id='w1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8' stop-opacity='0.85'/%3E%3Cstop offset='60%25' stop-color='%230284c7' stop-opacity='0.25'/%3E%3Cstop offset='100%25' stop-color='%2302050d' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='w2' x1='1' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%2338bdf8' stop-opacity='0.9'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%2302050d' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='4' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='360' height='540' fill='url(%23bg)'/%3E%3Cg filter='url(%23glow)' fill='none'%3E%3Cpath d='M-20 95 C45 25, 130 55, 220 -15' stroke='url(%23w1)' stroke-width='2.2'/%3E%3Cpath d='M-20 65 C60 40, 120 85, 250 -10' stroke='url(%23w1)' stroke-width='1.1' opacity='0.7'/%3E%3Cpath d='M-10 130 C55 75, 155 95, 240 10' stroke='url(%23w1)' stroke-width='0.9' opacity='0.45'/%3E%3Cpath d='M90 555 C190 480, 270 430, 385 455' stroke='url(%23w2)' stroke-width='2.4'/%3E%3Cpath d='M130 555 C235 495, 290 475, 385 480' stroke='url(%23w2)' stroke-width='1.2' opacity='0.75'/%3E%3Cpath d='M45 555 C160 515, 255 445, 380 420' stroke='url(%23w2)' stroke-width='0.9' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.16), inset 0 0 22px rgba(14, 165, 233, 0.1);
+      border-radius: var(--radius);
+      position: relative;
+      touch-action: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trackpad.drag-active {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 26px var(--accent-glow);
+    }
+
+    .pad-hint {
+      text-align: center;
+      color: rgba(142, 160, 198, 0.35);
+      pointer-events: none;
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 12px;
+    }
+
+    .ripple {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: rgba(79, 140, 255, 0.16);
+      pointer-events: none;
+      animation: rippleOut 0.38s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      from { transform: scale(0.4); opacity: 0.9; }
+      to { transform: scale(1.45); opacity: 0; }
+    }
+
+    .scroll-strip {
+      width: 34px;
+      background: linear-gradient(180deg, rgba(10, 22, 48, 0.85) 0%, #050b18 50%, rgba(10, 22, 48, 0.85) 100%);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.14);
+      border-radius: 14px;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      color: var(--accent-bright);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .scroll-strip.active {
+      border-color: var(--accent-bright);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .scroll-ticks {
+      width: 4px;
+      height: 42%;
+      border-radius: 99px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(56, 189, 248, 0.55) 0px,
+        rgba(56, 189, 248, 0.55) 3px,
+        transparent 3px,
+        transparent 8px
+      );
+    }
+
+    /* Primary Mouse Buttons */
+    .mouse-buttons {
+      display: grid;
+      grid-template-columns: 1fr 0.45fr 1fr;
+      gap: 8px;
+      height: 70px;
+      flex-shrink: 0;
+    }
+
+    .m-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.08s, border-color 0.08s, transform 0.06s;
+    }
+    .m-btn span.sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .m-btn.pressed {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+      transform: scale(0.98);
+    }
+    .m-btn.pressed span.sub { color: rgba(255, 255, 255, 0.85); }
+
+    /* Keyboard Drawer */
+    .kbd-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px;
+      flex-shrink: 0;
+    }
+    .kbd-drawer.open { display: flex; }
+
+    .kbd-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .kbd-input-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .kbd-input-row input:focus { border-color: var(--accent); }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .k-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .k-btn:active { background: var(--accent); }
+
+    /* Modal Backdrop */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      padding: 4px 0;
+    }
+
+    .range-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+    .range-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 1px solid var(--accent-bright);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .primary-btn:active { opacity: 0.9; }
+
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .saved-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .help-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      background: rgba(11, 16, 27, 0.6);
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .err-text {
+      color: #fca5a5;
+      font-size: 12px;
+      min-height: 16px;
+    }
+
+    /* Opening Splash Animations */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at 50% 45%, #091a38 0%, #030711 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-stage {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px);
+      animation: titleIn 0.5s ease 0.2s forwards;
+    }
+    .splash-sub {
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0;
+      animation: titleIn 0.5s ease 0.35s forwards;
+    }
+    @keyframes titleIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 1. Pulse Orb */
+    .anim-pulse .orb-core {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.65);
+      animation: orbPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-pulse .orb-ring {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #0ea5e9;
+      animation: orbRing 1.05s ease-out forwards;
+    }
+    .anim-pulse .orb-ring.r2 { animation-delay: 0.22s; border-color: #38bdf8; }
+    @keyframes orbPop {
+      0% { transform: scale(0.2); opacity: 0; }
+      60% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes orbRing {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+
+    /* 2. Cursor Glide */
+    .anim-glide .glide-pad {
+      width: 112px;
+      height: 82px;
+      border-radius: 16px;
+      border: 1.5px solid #2e426b;
+      background: rgba(19, 27, 46, 0.85);
+      position: relative;
+      overflow: hidden;
+    }
+    .anim-glide .glide-cursor {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 16px;
+      top: 52px;
+      animation: cursorGlide 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-glide .glide-click {
+      position: absolute;
+      left: 56px;
+      top: 26px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #22d3ee;
+      opacity: 0;
+      animation: clickBurst 0.45s ease-out 0.62s forwards;
+    }
+    @keyframes cursorGlide {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      70% { transform: translate(44px, -24px) scale(1); }
+      85% { transform: translate(44px, -24px) scale(0.84); }
+      100% { transform: translate(44px, -24px) scale(1); }
+    }
+    @keyframes clickBurst {
+      0% { transform: scale(0.3); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* 3. Cyber Scan */
+    .anim-scan .scan-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      border: 1.5px solid #355084;
+      background: rgba(19, 27, 46, 0.9);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.22);
+    }
+    .anim-scan .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #2563eb, transparent);
+      box-shadow: 0 0 14px #38bdf8;
+      animation: scanSweep 0.95s ease-in-out forwards;
+    }
+    @keyframes scanSweep {
+      0% { top: -6px; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { top: 98px; opacity: 0; }
+    }
+
+    /* 4. Minimal Fade */
+    .anim-fade .fade-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: minimalPop 0.65s ease-out forwards;
+    }
+    @keyframes minimalPop {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .select-row select {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Opening Animation Splash -->
+  <div class="splash hidden" id="splash">
+    <div class="splash-stage" id="splashStage"></div>
+    <div class="splash-title">Remote Mouse</div>
+    <div class="splash-sub">Tap anywhere to skip</div>
+  </div>
+
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <button class="status-pill" id="btnConnectModal" type="button">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Disconnected</span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnKeyboard" type="button" title="Keyboard">⌨ Keys</button>
+        <button class="icon-btn" id="btnFullscreen" type="button" title="Fullscreen">⛶</button>
+        <button class="icon-btn" id="btnSettings" type="button" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <div class="banner" id="uipiBanner">
+      Active Windows app is elevated (Admin). Start Remote Mouse as Admin on laptop to control it.
+    </div>
+
+    <!-- Secondary Mouse Controls -->
+    <div class="extra-bar">
+      <button class="mini-btn" id="btnBack" type="button">◀ Back</button>
+      <button class="mini-btn" id="btnForward" type="button">Forward ▶</button>
+      <button class="mini-btn" id="btnDragLock" type="button">🔒 Drag Lock</button>
+    </div>
+
+    <!-- Keyboard & Windows Shortcuts Drawer -->
+    <div class="kbd-drawer" id="kbdDrawer">
+      <div class="kbd-input-row">
+        <input type="text" id="liveTypeInput" placeholder="Type on laptop..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button class="icon-btn" id="btnSendText" type="button">Send</button>
+      </div>
+      <div class="kbd-grid">
+        <button class="k-btn" data-key="escape">Esc</button>
+        <button class="k-btn" data-key="tab">Tab</button>
+        <button class="k-btn" data-key="backspace">⌫ Bksp</button>
+        <button class="k-btn" data-key="enter">↵ Enter</button>
+        <button class="k-btn" data-key="win">⊞ Win</button>
+
+        <button class="k-btn" data-sc="alt,tab">Alt+Tab</button>
+        <button class="k-btn" data-sc="ctrl,c">Copy</button>
+        <button class="k-btn" data-sc="ctrl,v">Paste</button>
+        <button class="k-btn" data-sc="ctrl,z">Undo</button>
+        <button class="k-btn" data-key="delete">Del</button>
+
+        <button class="k-btn" data-key="left">◀</button>
+        <button class="k-btn" data-key="up">▲</button>
+        <button class="k-btn" data-key="down">▼</button>
+        <button class="k-btn" data-key="right">▶</button>
+        <button class="k-btn" data-key="media_play_pause">⏯ Play</button>
+
+        <button class="k-btn" data-key="vol_down">🔉 Vol-</button>
+        <button class="k-btn" data-key="vol_mute">🔇 Mute</button>
+        <button class="k-btn" data-key="vol_up">🔊 Vol+</button>
+        <button class="k-btn" data-sc="ctrl,w">Close Tab</button>
+        <button class="k-btn" data-sc="win,d">Desktop</button>
+      </div>
+    </div>
+
+    <!-- Main Trackpad + Dedicated Scroll Strip -->
+    <div class="pad-wrap">
+      <div class="trackpad" id="trackpad">
+        <div class="pad-hint" id="padHint">
+          <div style="margin-bottom:8px;opacity:0.75;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#7c93b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="17" y="13" width="14" height="22" rx="7"/>
+              <line x1="24" y1="18" x2="24" y2="23"/>
+              <polyline points="21,8 24,5 27,8"/>
+              <polyline points="21,40 24,43 27,40"/>
+              <polyline points="11,21 8,24 11,27"/>
+              <polyline points="37,21 40,24 37,27"/>
+            </svg>
+          </div>
+          1 Finger: Move &amp; Tap Click<br />
+          2 Fingers: Right Click &amp; Scroll<br />
+          Pinch: Zoom &bull; 3 Fingers: Middle Click
+        </div>
+      </div>
+      <div class="scroll-strip" id="scrollStrip" title="Vertical Scroll Strip">
+        <span>▲</span>
+        <div class="scroll-ticks"></div>
+        <span>▼</span>
+      </div>
+    </div>
+
+    <!-- Physical-style Left / Middle / Right Mouse Buttons -->
+    <div class="mouse-buttons">
+      <button class="m-btn" id="btnLeft" type="button">
+        Left
+        <span class="sub">Hold + Pad to Drag</span>
+      </button>
+      <button class="m-btn" id="btnMid" type="button">
+        Mid
+        <span class="sub">Wheel</span>
+      </button>
+      <button class="m-btn" id="btnRight" type="button">
+        Right
+        <span class="sub">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Connection Modal -->
+  <div class="modal-bg" id="connectModal">
+    <div class="modal">
+      <h2>
+        Connect to Laptop
+        <button class="icon-btn" id="btnCloseConnect" type="button">✕</button>
+      </h2>
+      <div class="field">
+        <label for="hostInput">Laptop IP &amp; Port</label>
+        <input type="text" id="hostInput" placeholder="e.g. 192.168.1.15:8765" inputmode="url" />
+      </div>
+      <div class="field">
+        <label for="pinInput">PIN (leave blank if disabled)</label>
+        <input type="text" id="pinInput" placeholder="4-digit PIN" inputmode="numeric" autocomplete="off" maxlength="12" />
+      </div>
+      <div class="saved-list" id="savedHosts"></div>
+      <div class="err-text" id="connectErr"></div>
+      <button class="primary-btn" id="btnDoConnect" type="button">Connect</button>
+      <div class="help-note">
+        Make sure your phone and laptop are on the same Wi-Fi (or phone hotspot). Check the laptop Remote Mouse window for the exact IP, Port, and PIN.
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2>
+        Touchpad Settings
+        <button class="icon-btn" id="btnCloseSettings" type="button">✕</button>
+      </h2>
+      <div class="range-row">
+        <div class="range-head">
+          <span>Pointer Sensitivity</span>
+          <span id="sensVal">1.6x</span>
+        </div>
+        <input type="range" id="sensRange" min="0.4" max="4.5" step="0.1" value="1.6" />
+      </div>
+      <div class="range-row">
+        <div class="range-head">
+          <span>Scroll Speed</span>
+          <span id="scrollVal">1.2x</span>
+        </div>
+        <input type="range" id="scrollRange" min="0.4" max="3.0" step="0.1" value="1.2" />
+      </div>
+      <label class="toggle-row">
+        <span>Tap Trackpad to Left Click</span>
+        <input type="checkbox" id="chkTapClick" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Natural Scrolling (2-finger)</span>
+        <input type="checkbox" id="chkNaturalScroll" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Haptic Vibration</span>
+        <input type="checkbox" id="chkHaptics" checked />
+      </label>
+      <div class="field">
+        <label for="animSelect">Opening Animation</label>
+        <div class="select-row">
+          <select id="animSelect">
+            <option value="pulse">Pulse Orb</option>
+            <option value="glide">Cursor Glide</option>
+            <option value="scan">Cyber Scan</option>
+            <option value="fade">Minimal Fade</option>
+            <option value="none">Off (Instant)</option>
+          </select>
+          <button class="icon-btn" id="btnPreviewAnim" type="button">Preview</button>
+        </div>
+      </div>
+      <button class="primary-btn" id="btnCloseSettingsDone" type="button">Done</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "remote_mouse_cfg_v1";
+      const isHttpServed = location.protocol === "http:" || location.protocol === "https:";
+      const urlParams = new URLSearchParams(location.search);
+
+      const defaultHost = isHttpServed ? location.host : "";
+      const saved = (() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+        catch { return {}; }
+      })();
+
+      const cfg = {
+        host: defaultHost || saved.host || "",
+        pin: urlParams.get("pin") ?? saved.pin ?? "",
+        history: Array.isArray(saved.history) ? saved.history : [],
+        sensitivity: Number(saved.sensitivity || 1.6),
+        scrollSpeed: Number(saved.scrollSpeed || 1.2),
+        tapClick: saved.tapClick !== false,
+        naturalScroll: saved.naturalScroll !== false,
+        haptics: saved.haptics !== false,
+        openAnim: saved.openAnim || "pulse",
+      };
+
+      function saveCfg() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch {}
+      }
+
+      // DOM elements
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const uipiBanner = document.getElementById("uipiBanner");
+      const trackpad = document.getElementById("trackpad");
+      const scrollStrip = document.getElementById("scrollStrip");
+      const connectModal = document.getElementById("connectModal");
+      const settingsModal = document.getElementById("settingsModal");
+      const hostInput = document.getElementById("hostInput");
+      const pinInput = document.getElementById("pinInput");
+      const connectErr = document.getElementById("connectErr");
+      const savedHosts = document.getElementById("savedHosts");
+      const btnDragLock = document.getElementById("btnDragLock");
+      const btnKeyboard = document.getElementById("btnKeyboard");
+      const kbdDrawer = document.getElementById("kbdDrawer");
+      const liveTypeInput = document.getElementById("liveTypeInput");
+
+      const sensRange = document.getElementById("sensRange");
+      const sensVal = document.getElementById("sensVal");
+      const scrollRange = document.getElementById("scrollRange");
+      const scrollVal = document.getElementById("scrollVal");
+      const chkTapClick = document.getElementById("chkTapClick");
+      const chkNaturalScroll = document.getElementById("chkNaturalScroll");
+      const chkHaptics = document.getElementById("chkHaptics");
+      const animSelect = document.getElementById("animSelect");
+      const splash = document.getElementById("splash");
+      const splashStage = document.getElementById("splashStage");
+
+      // Opening Animation Engine
+      const MOUSE_SVG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>`;
+      const CURSOR_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="#4f8cff" stroke-width="1.5"><path d="M5 3l14 9-6 1.8L10.5 20z"/></svg>`;
+      let splashTimer = null;
+
+      function playOpeningAnimation(styleName) {
+        clearTimeout(splashTimer);
+        if (!styleName || styleName === "none") {
+          splash.classList.add("hidden");
+          return;
+        }
+        splash.className = "splash anim-" + styleName;
+        if (styleName === "pulse") {
+          splashStage.innerHTML = `<div class="orb-ring"></div><div class="orb-ring r2"></div><div class="orb-core">${MOUSE_SVG}</div>`;
+        } else if (styleName === "glide") {
+          splashStage.innerHTML = `<div class="glide-pad"><div class="glide-click"></div><div class="glide-cursor">${CURSOR_SVG}</div></div>`;
+        } else if (styleName === "scan") {
+          splashStage.innerHTML = `<div class="scan-box">${MOUSE_SVG}<div class="scan-beam"></div></div>`;
+        } else {
+          splashStage.innerHTML = `<div class="fade-badge">${MOUSE_SVG}</div>`;
+        }
+        splashTimer = setTimeout(() => splash.classList.add("hidden"), 1150);
+      }
+
+      splash.addEventListener("click", () => {
+        clearTimeout(splashTimer);
+        splash.classList.add("hidden");
+      });
+
+      // Sync UI settings
+      sensRange.value = cfg.sensitivity;
+      sensVal.textContent = cfg.sensitivity.toFixed(1) + "x";
+      scrollRange.value = cfg.scrollSpeed;
+      scrollVal.textContent = cfg.scrollSpeed.toFixed(1) + "x";
+      chkTapClick.checked = cfg.tapClick;
+      chkNaturalScroll.checked = cfg.naturalScroll;
+      chkHaptics.checked = cfg.haptics;
+      animSelect.value = cfg.openAnim;
+
+      playOpeningAnimation(cfg.openAnim);
+
+      function vibrate(ms = 12) {
+        if (cfg.haptics && navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch {}
+        }
+      }
+
+      function showRipple(x, y) {
+        const rect = trackpad.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "ripple";
+        el.style.left = (x - rect.left) + "px";
+        el.style.top = (y - rect.top) + "px";
+        trackpad.appendChild(el);
+        setTimeout(() => el.remove(), 400);
+      }
+
+      // WebSocket connection state
+      let ws = null;
+      let isConnected = false;
+      let reconnectTimer = null;
+      let pingTimer = null;
+      let manualDisconnect = false;
+      let dragLocked = false;
+      let latencyMs = null;
+
+      function setStatus(state, label) {
+        statusDot.className = "dot" + (state === "ok" ? " ok" : state === "warn" ? " warn" : "");
+        statusText.textContent = label;
+      }
+
+      function sendMsg(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(obj));
+          return true;
+        }
+        return false;
+      }
+
+      function setDragLock(active) {
+        dragLocked = active;
+        btnDragLock.classList.toggle("locked", active);
+        trackpad.classList.toggle("drag-active", active);
+        sendMsg({ t: active ? "d" : "u", b: "left" });
+        vibrate(18);
+      }
+
+      function normalizeHost(raw) {
+        let h = raw.trim().replace(/^https?:\/\//i, "").replace(/^wss?:\/\//i, "").replace(/\/+$/, "");
+        if (h && !h.includes(":")) h += ":8765";
+        return h;
+      }
+
+      function renderSavedHosts() {
+        savedHosts.innerHTML = "";
+        cfg.history.slice(0, 4).forEach((h) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "saved-chip";
+          btn.textContent = h;
+          btn.onclick = () => { hostInput.value = h; };
+          savedHosts.appendChild(btn);
+        });
+      }
+
+      function connectWS() {
+        clearTimeout(reconnectTimer);
+        clearInterval(pingTimer);
+        manualDisconnect = false;
+        connectErr.textContent = "";
+
+        const host = normalizeHost(cfg.host);
+        if (!host) {
+          setStatus("err", "Tap to Connect");
+          openConnectModal();
+          return;
+        }
+
+        if (ws) {
+          try { ws.close(); } catch {}
+          ws = null;
+        }
+
+        const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+        const pinQ = cfg.pin ? `?pin=${encodeURIComponent(cfg.pin)}` : "";
+        const wsUrl = `${wsProto}//${host}/ws${pinQ}`;
+        setStatus("warn", "Connecting...");
+
+        try {
+          ws = new WebSocket(wsUrl);
+        } catch (err) {
+          setStatus("err", "Connection Blocked");
+          connectErr.textContent = "Cannot open WebSocket from this file viewer. Try opening http://" + host + " in Chrome/Safari.";
+          openConnectModal();
+          return;
+        }
+
+        ws.onopen = () => {
+          // Always send auth frame so server validates immediately even if query PIN was empty
+          sendMsg({ t: "auth", pin: (cfg.pin || "").trim() });
+        };
+
+        ws.onmessage = (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch { return; }
+          if (msg.t === "auth_ok") {
+            isConnected = true;
+            connectModal.classList.remove("open");
+            if (!cfg.history.includes(host)) {
+              cfg.history = [host, ...cfg.history].slice(0, 5);
+            }
+            cfg.host = host;
+            saveCfg();
+            sendMsg({ t: "sens", v: cfg.sensitivity });
+            setStatus("ok", host.split(":")[0]);
+            pingTimer = setInterval(() => {
+              sendMsg({ t: "ping", ts: Date.now() });
+            }, 2500);
+          } else if (msg.t === "auth_error") {
+            manualDisconnect = true;
+            isConnected = false;
+            setStatus("err", "Wrong PIN");
+            connectErr.textContent = msg.message || "Invalid PIN";
+            openConnectModal();
+          } else if (msg.t === "pong") {
+            if (msg.ts) {
+              latencyMs = Math.max(1, Date.now() - msg.ts);
+              setStatus("ok", `${host.split(":")[0]} · ${latencyMs}ms`);
+            }
+            uipiBanner.classList.toggle("show", Boolean(msg.uipi_blocked));
+          }
+        };
+
+        ws.onclose = (ev) => {
+          clearInterval(pingTimer);
+          isConnected = false;
+          if (dragLocked) {
+            dragLocked = false;
+            btnDragLock.classList.remove("locked");
+            trackpad.classList.remove("drag-active");
+          }
+          if (ev.code === 4001 || ev.code === 4002) return;
+          setStatus("err", "Disconnected");
+          if (!manualDisconnect && cfg.host) {
+            reconnectTimer = setTimeout(connectWS, 2000);
+          }
+        };
+
+        ws.onerror = () => {
+          if (!isConnected) {
+            connectErr.textContent = "Unable to reach " + host + ". Check IP, Wi-Fi, or Windows Firewall.";
+          }
+        };
+      }
+
+      function openConnectModal() {
+        hostInput.value = cfg.host || "";
+        pinInput.value = cfg.pin || "";
+        renderSavedHosts();
+        connectModal.classList.add("open");
+      }
+
+      document.getElementById("btnConnectModal").onclick = openConnectModal;
+      document.getElementById("btnCloseConnect").onclick = () => connectModal.classList.remove("open");
+      document.getElementById("btnDoConnect").onclick = () => {
+        cfg.host = normalizeHost(hostInput.value);
+        cfg.pin = pinInput.value.trim();
+        saveCfg();
+        connectWS();
+      };
+
+      // Settings modal
+      document.getElementById("btnSettings").onclick = () => settingsModal.classList.add("open");
+      document.getElementById("btnCloseSettings").onclick = () => settingsModal.classList.remove("open");
+      document.getElementById("btnCloseSettingsDone").onclick = () => settingsModal.classList.remove("open");
+
+      sensRange.oninput = () => {
+        cfg.sensitivity = Number(sensRange.value);
+        sensVal.textContent = cfg.sensitivity.toFixed(1) + "x";
+        sendMsg({ t: "sens", v: cfg.sensitivity });
+        saveCfg();
+      };
+      scrollRange.oninput = () => {
+        cfg.scrollSpeed = Number(scrollRange.value);
+        scrollVal.textContent = cfg.scrollSpeed.toFixed(1) + "x";
+        saveCfg();
+      };
+      chkTapClick.onchange = () => { cfg.tapClick = chkTapClick.checked; saveCfg(); };
+      chkNaturalScroll.onchange = () => { cfg.naturalScroll = chkNaturalScroll.checked; saveCfg(); };
+      chkHaptics.onchange = () => { cfg.haptics = chkHaptics.checked; saveCfg(); };
+      animSelect.onchange = () => { cfg.openAnim = animSelect.value; saveCfg(); };
+      document.getElementById("btnPreviewAnim").onclick = () => {
+        playOpeningAnimation(animSelect.value);
+      };
+
+      // Fullscreen toggle
+      document.getElementById("btnFullscreen").onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+
+      // Keyboard drawer
+      btnKeyboard.onclick = () => {
+        const open = kbdDrawer.classList.toggle("open");
+        btnKeyboard.classList.toggle("active", open);
+        if (open) liveTypeInput.focus();
+      };
+
+      // Send typed text cleanly (supports real-time mobile keyboard typing)
+      let prevVal = "";
+      liveTypeInput.addEventListener("input", () => {
+        const cur = liveTypeInput.value;
+        if (cur.length > prevVal.length && cur.startsWith(prevVal)) {
+          const added = cur.slice(prevVal.length);
+          sendMsg({ t: "txt", v: added });
+        } else if (cur.length < prevVal.length && prevVal.startsWith(cur)) {
+          const removed = prevVal.length - cur.length;
+          for (let i = 0; i < removed; i++) sendMsg({ t: "k", k: "backspace" });
+        }
+        prevVal = cur;
+      });
+      liveTypeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          sendMsg({ t: "k", k: "enter" });
+          liveTypeInput.value = "";
+          prevVal = "";
+        } else if (e.key === "Backspace" && liveTypeInput.value === "") {
+          sendMsg({ t: "k", k: "backspace" });
+        }
+      });
+      document.getElementById("btnSendText").onclick = () => {
+        if (liveTypeInput.value) {
+          // Text already streamed on input; clear box for next sentence
+          liveTypeInput.value = "";
+          prevVal = "";
+        } else {
+          sendMsg({ t: "k", k: "enter" });
+        }
+        vibrate(10);
+      };
+
+      document.querySelectorAll(".k-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(10);
+          if (btn.dataset.key) {
+            sendMsg({ t: "k", k: btn.dataset.key });
+          } else if (btn.dataset.sc) {
+            sendMsg({ t: "sc", keys: btn.dataset.sc.split(",") });
+          }
+        });
+      });
+
+      // Physical-style Mouse Buttons (supports hold-to-drag!)
+      function bindHoldButton(el, buttonName) {
+        const down = (e) => {
+          e.preventDefault();
+          el.classList.add("pressed");
+          sendMsg({ t: "d", b: buttonName });
+          vibrate(14);
+        };
+        const up = (e) => {
+          e.preventDefault();
+          if (el.classList.contains("pressed")) {
+            el.classList.remove("pressed");
+            sendMsg({ t: "u", b: buttonName });
+          }
+        };
+        el.addEventListener("pointerdown", down);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointercancel", up);
+      }
+
+      bindHoldButton(document.getElementById("btnLeft"), "left");
+      bindHoldButton(document.getElementById("btnMid"), "middle");
+      bindHoldButton(document.getElementById("btnRight"), "right");
+      bindHoldButton(document.getElementById("btnBack"), "x1");
+      bindHoldButton(document.getElementById("btnForward"), "x2");
+
+      btnDragLock.addEventListener("click", () => setDragLock(!dragLocked));
+
+      // Dedicated Vertical Scroll Strip
+      let stripLastY = null;
+      scrollStrip.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        scrollStrip.setPointerCapture(e.pointerId);
+        scrollStrip.classList.add("active");
+        stripLastY = e.clientY;
+      });
+      scrollStrip.addEventListener("pointermove", (e) => {
+        if (stripLastY === null) return;
+        const dy = e.clientY - stripLastY;
+        stripLastY = e.clientY;
+        const dir = cfg.naturalScroll ? 1 : -1;
+        sendMsg({ t: "s", dx: 0, dy: dy * dir * cfg.scrollSpeed * 1.4 });
+      });
+      const endStrip = () => {
+        stripLastY = null;
+        scrollStrip.classList.remove("active");
+      };
+      scrollStrip.addEventListener("pointerup", endStrip);
+      scrollStrip.addEventListener("pointercancel", endStrip);
+
+      // Multi-touch Trackpad Engine
+      const activeTouches = new Map();
+      let maxFingers = 0;
+      let gestureStartTime = 0;
+      let totalMoveDist = 0;
+      let pendingDx = 0;
+      let pendingDy = 0;
+      let pendingScrollX = 0;
+      let pendingScrollY = 0;
+      let pendingZoom = 0;
+      let rafScheduled = false;
+      let prevPinchDist = null;
+      let tapAndHoldDragging = false;
+      let lastTapLiftTime = 0;
+
+      function flushFrame() {
+        rafScheduled = false;
+        if (Math.abs(pendingDx) > 0.05 || Math.abs(pendingDy) > 0.05) {
+          sendMsg({ t: "m", dx: Number(pendingDx.toFixed(2)), dy: Number(pendingDy.toFixed(2)) });
+          pendingDx = 0;
+          pendingDy = 0;
+        }
+        if (Math.abs(pendingScrollX) > 0.1 || Math.abs(pendingScrollY) > 0.1) {
+          sendMsg({
+            t: "s",
+            dx: Number(pendingScrollX.toFixed(2)),
+            dy: Number(pendingScrollY.toFixed(2)),
+          });
+          pendingScrollX = 0;
+          pendingScrollY = 0;
+        }
+        if (Math.abs(pendingZoom) > 0.5) {
+          sendMsg({ t: "z", d: Number(pendingZoom.toFixed(2)) });
+          pendingZoom = 0;
+        }
+      }
+
+      function scheduleFlush() {
+        if (!rafScheduled) {
+          rafScheduled = true;
+          requestAnimationFrame(flushFrame);
+        }
+      }
+
+      function touchDist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      trackpad.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        if (activeTouches.size === 0) {
+          maxFingers = 0;
+          totalMoveDist = 0;
+          gestureStartTime = now;
+          prevPinchDist = null;
+          // Double-tap-and-drag support: if touched down quickly after a single tap
+          if (cfg.tapClick && now - lastTapLiftTime < 220 && e.touches.length === 1 && !dragLocked) {
+            tapAndHoldDragging = true;
+            sendMsg({ t: "d", b: "left" });
+            trackpad.classList.add("drag-active");
+          }
+        }
+        for (const t of e.changedTouches) {
+          activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        }
+        maxFingers = Math.max(maxFingers, activeTouches.size);
+        if (activeTouches.size === 2) {
+          const pts = Array.from(activeTouches.values());
+          prevPinchDist = touchDist(pts[0], pts[1]);
+        }
+      }, { passive: false });
+
+      trackpad.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (activeTouches.size === 1) {
+          const t = e.changedTouches[0];
+          const prev = activeTouches.get(t.identifier);
+          if (!prev) return;
+          const dx = t.clientX - prev.x;
+          const dy = t.clientY - prev.y;
+          prev.x = t.clientX;
+          prev.y = t.clientY;
+          totalMoveDist += Math.hypot(dx, dy);
+          pendingDx += dx;
+          pendingDy += dy;
+          scheduleFlush();
+        } else if (activeTouches.size === 2) {
+          // Cancel tap-and-hold drag if second finger lands
+          if (tapAndHoldDragging) {
+            tapAndHoldDragging = false;
+            sendMsg({ t: "u", b: "left" });
+            trackpad.classList.remove("drag-active");
+          }
+
+          let sumDx = 0;
+          let sumDy = 0;
+          let movedCount = 0;
+          for (const t of e.changedTouches) {
+            const prev = activeTouches.get(t.identifier);
+            if (!prev) continue;
+            sumDx += t.clientX - prev.x;
+            sumDy += t.clientY - prev.y;
+            prev.x = t.clientX;
+            prev.y = t.clientY;
+            movedCount++;
+          }
+          if (movedCount > 0) {
+            const avgDx = sumDx / activeTouches.size;
+            const avgDy = sumDy / activeTouches.size;
+            totalMoveDist += Math.hypot(avgDx, avgDy);
+
+            const pts = Array.from(activeTouches.values());
+            const curDist = touchDist(pts[0], pts[1]);
+            const distDelta = prevPinchDist !== null ? curDist - prevPinchDist : 0;
+            prevPinchDist = curDist;
+
+            // Distinguish pinch vs parallel 2-finger scroll
+            if (Math.abs(distDelta) > 3.5 && Math.abs(distDelta) > Math.hypot(avgDx, avgDy) * 0.9) {
+              pendingZoom += distDelta * 1.6;
+            } else {
+              const dir = cfg.naturalScroll ? 1 : -1;
+              pendingScrollX -= avgDx * dir * cfg.scrollSpeed;
+              pendingScrollY += avgDy * dir * cfg.scrollSpeed;
+            }
+            scheduleFlush();
+          }
+        }
+      }, { passive: false });
+
+      function handleTouchEnd(e) {
+        e.preventDefault();
+        let lastPos = null;
+        for (const t of e.changedTouches) {
+          lastPos = { x: t.clientX, y: t.clientY };
+          activeTouches.delete(t.identifier);
+        }
+
+        if (activeTouches.size === 0) {
+          flushFrame();
+          const duration = performance.now() - gestureStartTime;
+
+          if (tapAndHoldDragging) {
+            tapAndHoldDragging = false;
+            sendMsg({ t: "u", b: "left" });
+            trackpad.classList.remove("drag-active");
+            if (totalMoveDist < 8 && duration < 240) {
+              // Quick 2nd tap -> release already acts as click; no extra click needed
+            }
+            return;
+          }
+
+          if (totalMoveDist < 10 && duration < 260) {
+            if (maxFingers === 1 && cfg.tapClick) {
+              if (dragLocked) {
+                setDragLock(false);
+              } else {
+                sendMsg({ t: "c", b: "left", n: 1 });
+                lastTapLiftTime = performance.now();
+                vibrate(10);
+                if (lastPos) showRipple(lastPos.x, lastPos.y);
+              }
+            } else if (maxFingers === 2) {
+              sendMsg({ t: "c", b: "right", n: 1 });
+              vibrate(16);
+              if (lastPos) showRipple(lastPos.x, lastPos.y);
+            } else if (maxFingers === 3) {
+              sendMsg({ t: "c", b: "middle", n: 1 });
+              vibrate(18);
+              if (lastPos) showRipple(lastPos.x, lastPos.y);
+            }
+          }
+        }
+      }
+
+      trackpad.addEventListener("touchend", handleTouchEnd, { passive: false });
+      trackpad.addEventListener("touchcancel", handleTouchEnd, { passive: false });
+
+      // Desktop mouse fallback on trackpad for quick testing in browser
+      let mousePreviewDown = false;
+      let mousePrevX = 0;
+      let mousePrevY = 0;
+      trackpad.addEventListener("mousedown", (e) => {
+        if ("ontouchstart" in window && e.sourceCapabilities?.firesTouchEvents) return;
+        mousePreviewDown = true;
+        mousePrevX = e.clientX;
+        mousePrevY = e.clientY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!mousePreviewDown) return;
+        const dx = e.clientX - mousePrevX;
+        const dy = e.clientY - mousePrevY;
+        mousePrevX = e.clientX;
+        mousePrevY = e.clientY;
+        sendMsg({ t: "m", dx, dy });
+      });
+      window.addEventListener("mouseup", () => { mousePreviewDown = false; });
+
+      // Auto-connect on load if host is known
+      if (cfg.host) {
+        connectWS();
+      } else {
+        openConnectModal();
+      }
+    })();
+  </script>
+</body>
+</html>
