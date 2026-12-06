@@ -15,7 +15,13 @@
      git clone https://github.com/YOUR_USERNAME/remote-mouse.git
      ```
 3. **Launch with 1 click:**  
-   Double-click **[`Start Remote Mouse.bat`](Start%20Remote%20Mouse.bat)**.
+   - **Recommended (works with Windows 11 Smart App Control):**  
+     Double-click **[`launch.py`](launch.py)** — or open a terminal in this folder and run:
+     ```bash
+     python launch.py
+     ```
+   - **Alternative (.bat launcher):**  
+     Double-click **[`Start Remote Mouse.bat`](Start%20Remote%20Mouse.bat)** *(if Smart App Control is off)*.
    - On the **first run**, it automatically creates a `.venv` environment and installs all required packages (`fastapi`, `uvicorn`, `websockets`).
    - On every run after that, it opens the Remote Mouse desktop window immediately.
 4. **Allow Firewall access (if prompted):**  
@@ -57,7 +63,9 @@ Make sure your **laptop and phone are on the same Wi-Fi network** (or connect yo
 
 ## Controlling Admin / Elevated Windows
 Windows blocks standard apps from clicking inside Administrator windows (such as Task Manager, UAC prompts, or Admin terminals).  
-To control elevated apps too, double-click **[`Start Remote Mouse (Admin).bat`](Start%20Remote%20Mouse%20(Admin).bat)**.
+To control elevated apps too:
+- Open PowerShell/CMD **as Administrator** in this folder and run `python launch.py`, **or**
+- Double-click **[`Start Remote Mouse (Admin).bat`](Start%20Remote%20Mouse%20(Admin).bat)**.
 
 ---
 
