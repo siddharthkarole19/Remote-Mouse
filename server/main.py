@@ -356,6 +356,17 @@ class RemoteMouseGUI:
         self.lbl_status.pack(side=tk.LEFT)
         tk.Label(status_row, textvariable=self.clients_var, bg=bg, fg=muted, font=("Segoe UI", 9)).pack(side=tk.RIGHT)
 
+        # Bottom-right watermark (pack before expanding log_box so it is always visible)
+        wm_row = tk.Frame(outer, bg=bg)
+        wm_row.pack(side=tk.BOTTOM, fill=tk.X, pady=(6, 0))
+        wm_path = Path(__file__).resolve().parent / "sk_watermark.png"
+        if wm_path.is_file():
+            try:
+                self._wm_img = tk.PhotoImage(file=str(wm_path))
+                tk.Label(wm_row, image=self._wm_img, bg=bg, bd=0).pack(side=tk.RIGHT)
+            except tk.TclError:
+                pass
+
         self.log_box = tk.Text(
             outer,
             height=4,
