@@ -90,9 +90,9 @@ class RemoteMouseGUI:
     def __init__(self, root: tk.Tk, port: int = 8765, initial_pin: Optional[str] = None) -> None:
         self.root = root
         self.root.title("Remote Mouse — Laptop Server")
-        self.root.geometry("460x690")
-        self.root.minsize(420, 620)
-        self.root.configure(bg="#050507")
+        self.root.geometry("520x780")
+        self.root.minsize(480, 700)
+        self.root.configure(bg="#030711")
 
         self.ips = get_local_ips()
         self.ip_var = tk.StringVar(value=self.ips[0])
@@ -118,25 +118,46 @@ class RemoteMouseGUI:
         self._start_server()
 
     def _build_ui(self) -> None:
-        bg = "#050507"
-        card = "#0d0d12"
-        fg = "#f6f2e9"
-        muted = "#9e9580"
-        accent = "#d4af37"
-        gold_border = "#6e5618"
+        bg = "#030711"
+        card = "#070e1d"
+        btn_bg = "#0c182e"
+        fg = "#eaf2ff"
+        muted = "#7c93b8"
+        accent = "#38bdf8"
+        border_clr = "#1e3a5f"
 
         style = ttk.Style()
         style.theme_use("clam")
-        style.configure("TCombobox", fieldbackground="#16161f", background="#16161f", foreground=fg)
+        style.configure(
+            "TCombobox",
+            fieldbackground="#0c182e",
+            background="#0c182e",
+            foreground=fg,
+            arrowcolor=accent,
+            bordercolor=border_clr,
+            lightcolor=border_clr,
+            darkcolor=border_clr,
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", "#0c182e"), ("disabled", "#070e1d")],
+            foreground=[("readonly", fg)],
+            selectbackground=[("readonly", "#0c182e")],
+            selectforeground=[("readonly", fg)],
+        )
+        self.root.option_add("*TCombobox*Listbox.background", "#0c182e")
+        self.root.option_add("*TCombobox*Listbox.foreground", fg)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#0ea5e9")
+        self.root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
 
-        outer = tk.Frame(self.root, bg=bg, padx=16, pady=14)
+        outer = tk.Frame(self.root, bg=bg, padx=18, pady=14)
         outer.pack(fill=tk.BOTH, expand=True)
 
         # Header
         hdr = tk.Frame(outer, bg=bg)
         hdr.pack(fill=tk.X)
         tk.Label(
-            hdr, text="Remote Mouse", font=("Segoe UI", 17, "bold"), bg=bg, fg=accent
+            hdr, text="Remote Mouse", font=("Segoe UI", 18, "bold"), bg=bg, fg=accent
         ).pack(side=tk.LEFT)
         admin_txt = "Admin Mode" if is_admin() else "Standard Mode"
         admin_clr = "#22c55e" if is_admin() else muted
@@ -145,7 +166,7 @@ class RemoteMouseGUI:
         ).pack(side=tk.RIGHT, pady=5)
 
         # Connection Card + QR Code
-        conn_card = tk.Frame(outer, bg=card, padx=14, pady=12, highlightbackground=gold_border, highlightthickness=1)
+        conn_card = tk.Frame(outer, bg=card, padx=14, pady=12, highlightbackground=border_clr, highlightthickness=1)
         conn_card.pack(fill=tk.X, pady=(10, 8))
 
         tk.Label(
@@ -154,19 +175,21 @@ class RemoteMouseGUI:
             font=("Segoe UI", 10, "bold"),
             bg=card,
             fg=fg,
-        ).pack()
+            wraplength=440,
+            justify=tk.CENTER,
+        ).pack(fill=tk.X)
 
         self.qr_canvas = tk.Canvas(
-            conn_card, width=196, height=196, bg="#ffffff", highlightthickness=2, highlightbackground=accent
+            conn_card, width=188, height=188, bg="#ffffff", highlightthickness=2, highlightbackground=accent
         )
-        self.qr_canvas.pack(pady=10)
+        self.qr_canvas.pack(pady=8)
 
         tk.Label(
             conn_card,
             textvariable=self.url_var,
             font=("Consolas", 10, "bold"),
             bg=card,
-            fg="#f0c954",
+            fg="#7dd3fc",
         ).pack()
 
         btn_row = tk.Frame(conn_card, bg=card)
@@ -175,47 +198,62 @@ class RemoteMouseGUI:
             btn_row,
             text="Copy URL",
             command=self._copy_url,
-            bg="#161410",
-            fg="#f0c954",
-            highlightbackground=gold_border,
+            bg=btn_bg,
+            fg=accent,
+            activebackground="#122647",
+            activeforeground="#ffffff",
+            highlightbackground=border_clr,
             highlightthickness=1,
             relief=tk.FLAT,
             padx=10,
-            pady=5,
+            pady=6,
+            font=("Segoe UI", 9, "bold"),
             cursor="hand2",
         ).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 4))
         tk.Button(
             btn_row,
             text="Mobile File Folder",
             command=self._open_mobile_folder,
-            bg="#161410",
-            fg="#f0c954",
-            highlightbackground=gold_border,
+            bg=btn_bg,
+            fg=accent,
+            activebackground="#122647",
+            activeforeground="#ffffff",
+            highlightbackground=border_clr,
             highlightthickness=1,
             relief=tk.FLAT,
             padx=10,
-            pady=5,
+            pady=6,
+            font=("Segoe UI", 9, "bold"),
             cursor="hand2",
         ).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(4, 0))
 
         # Network & PIN Settings
-        cfg_card = tk.Frame(outer, bg=card, padx=14, pady=10, highlightbackground=gold_border, highlightthickness=1)
+        cfg_card = tk.Frame(outer, bg=card, padx=14, pady=10, highlightbackground=border_clr, highlightthickness=1)
         cfg_card.pack(fill=tk.X, pady=4)
 
         row1 = tk.Frame(cfg_card, bg=card)
         row1.pack(fill=tk.X, pady=3)
         tk.Label(row1, text="Laptop IP:", width=10, anchor="w", bg=card, fg=muted, font=("Segoe UI", 9)).pack(side=tk.LEFT)
-        ip_combo = ttk.Combobox(row1, textvariable=self.ip_var, values=self.ips, state="readonly", width=16)
-        ip_combo.pack(side=tk.LEFT, padx=(0, 8))
+        ip_combo = ttk.Combobox(row1, textvariable=self.ip_var, values=self.ips, state="readonly", width=18)
+        ip_combo.pack(side=tk.LEFT, padx=(0, 10))
         ip_combo.bind("<<ComboboxSelected>>", lambda _e: self._refresh_qr())
         tk.Label(row1, text="Port:", bg=card, fg=muted, font=("Segoe UI", 9)).pack(side=tk.LEFT)
         port_entry = tk.Entry(
-            row1, textvariable=self.port_var, width=6, bg="#0b101b", fg=fg, insertbackground=fg, relief=tk.FLAT
+            row1,
+            textvariable=self.port_var,
+            width=7,
+            bg=btn_bg,
+            fg=fg,
+            insertbackground=fg,
+            highlightbackground=border_clr,
+            highlightthickness=1,
+            relief=tk.FLAT,
+            font=("Consolas", 10),
         )
-        port_entry.pack(side=tk.LEFT, padx=(4, 0))
+        port_entry.pack(side=tk.LEFT, padx=(6, 0), ipady=2)
 
         row2 = tk.Frame(cfg_card, bg=card)
-        row2.pack(fill=tk.X, pady=4)
+        row2.pack(fill=tk.X, pady=5)
         tk.Checkbutton(
             row2,
             text="Require PIN:",
@@ -223,7 +261,7 @@ class RemoteMouseGUI:
             command=self._on_pin_toggle,
             bg=card,
             fg=fg,
-            selectcolor="#0b101b",
+            selectcolor=btn_bg,
             activebackground=card,
             activeforeground=fg,
         ).pack(side=tk.LEFT)
@@ -231,20 +269,27 @@ class RemoteMouseGUI:
             row2,
             textvariable=self.pin_var,
             font=("Consolas", 13, "bold"),
-            bg="#0b101b",
+            bg=btn_bg,
             fg="#22c55e",
-            padx=10,
+            padx=12,
             pady=2,
+            highlightbackground=border_clr,
+            highlightthickness=1,
         ).pack(side=tk.LEFT, padx=8)
         tk.Button(
             row2,
             text="New PIN",
             command=self._regen_pin,
-            bg="#1b2640",
-            fg=fg,
+            bg=btn_bg,
+            fg=accent,
+            activebackground="#122647",
+            activeforeground="#ffffff",
+            highlightbackground=border_clr,
+            highlightthickness=1,
             relief=tk.FLAT,
-            padx=8,
-            pady=3,
+            padx=10,
+            pady=4,
+            font=("Segoe UI", 9, "bold"),
             cursor="hand2",
         ).pack(side=tk.LEFT)
 
@@ -261,23 +306,26 @@ class RemoteMouseGUI:
             command=self._on_sens_change,
             bg=card,
             fg=fg,
-            troughcolor="#0b101b",
+            troughcolor=btn_bg,
+            activebackground=accent,
             highlightthickness=0,
+            bd=0,
+            sliderrelief=tk.FLAT,
             showvalue=True,
         ).pack(side=tk.LEFT, fill=tk.X, expand=True)
 
         # Action Controls
         ctrl_row = tk.Frame(outer, bg=bg)
-        ctrl_row.pack(fill=tk.X, pady=6)
+        ctrl_row.pack(fill=tk.X, pady=8)
         self.btn_toggle = tk.Button(
             ctrl_row,
             text="Turn Server OFF",
             command=self._toggle_server,
-            bg="#dc2626",
+            bg="#b91c1c",
             fg="#ffffff",
             font=("Segoe UI", 10, "bold"),
             relief=tk.FLAT,
-            pady=7,
+            pady=8,
             cursor="hand2",
         )
         self.btn_toggle.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
@@ -286,14 +334,16 @@ class RemoteMouseGUI:
             ctrl_row,
             text="Allow Firewall Port",
             command=self._allow_firewall,
-            bg="#161410",
-            fg="#f0c954",
+            bg=btn_bg,
+            fg=accent,
+            activebackground="#122647",
+            activeforeground="#ffffff",
             font=("Segoe UI", 9, "bold"),
-            highlightbackground=gold_border,
+            highlightbackground=border_clr,
             highlightthickness=1,
             relief=tk.FLAT,
-            pady=7,
-            padx=10,
+            pady=8,
+            padx=12,
             cursor="hand2",
         ).pack(side=tk.LEFT, padx=(4, 0))
 
@@ -308,10 +358,12 @@ class RemoteMouseGUI:
 
         self.log_box = tk.Text(
             outer,
-            height=5,
-            bg="#070a12",
+            height=4,
+            bg="#02050c",
             fg=muted,
             font=("Consolas", 9),
+            highlightbackground=border_clr,
+            highlightthickness=1,
             relief=tk.FLAT,
             state=tk.DISABLED,
         )
@@ -336,7 +388,7 @@ class RemoteMouseGUI:
         n = len(matrix)
         quiet = 4
         total = n + quiet * 2
-        canvas_size = 196
+        canvas_size = 188
         cell = max(3, canvas_size // total)
         offset = (canvas_size - cell * total) // 2
         for r, row in enumerate(matrix):
@@ -372,7 +424,7 @@ class RemoteMouseGUI:
         self.clients_var.set("0 / 1 phone connected")
         self.status_var.set("Server OFF")
         self.lbl_status.configure(fg="#ef4444")
-        self.btn_toggle.configure(text="Turn Server ON", bg="#d4af37", fg="#09090b")
+        self.btn_toggle.configure(text="Turn Server ON", bg="#0ea5e9", fg="#ffffff")
         self._on_log("Server turned OFF")
 
     def _toggle_server(self) -> None:

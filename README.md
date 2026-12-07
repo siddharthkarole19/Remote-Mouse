@@ -1,5 +1,7 @@
 # Remote Mouse — Phone-to-Windows Trackpad
 
+**Version:** `v1.0.0`
+
 > Turn any Android phone or iPhone into a wireless trackpad, scroll wheel, and quick keyboard for your Windows laptop over Wi-Fi or a mobile hotspot — with **1-click setup**.
 
 ---

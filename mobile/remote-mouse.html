@@ -227,6 +227,15 @@
       to { transform: scale(1.45); opacity: 0; }
     }
 
+    .trail-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
     .scroll-strip {
       width: 34px;
       background: linear-gradient(180deg, rgba(10, 22, 48, 0.85) 0%, #050b18 50%, rgba(10, 22, 48, 0.85) 100%);
@@ -478,7 +487,7 @@
       min-height: 16px;
     }
 
-    /* Opening Splash Animations */
+    /* Pulse Orb Opening Splash */
     .splash {
       position: fixed;
       inset: 0;
@@ -525,7 +534,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 1. Pulse Orb */
     .anim-pulse .orb-core {
       width: 64px;
       height: 64px;
@@ -554,110 +562,6 @@
     @keyframes orbRing {
       0% { transform: scale(0.9); opacity: 0.9; }
       100% { transform: scale(2.35); opacity: 0; }
-    }
-
-    /* 2. Cursor Glide */
-    .anim-glide .glide-pad {
-      width: 112px;
-      height: 82px;
-      border-radius: 16px;
-      border: 1.5px solid #2e426b;
-      background: rgba(19, 27, 46, 0.85);
-      position: relative;
-      overflow: hidden;
-    }
-    .anim-glide .glide-cursor {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      left: 16px;
-      top: 52px;
-      animation: cursorGlide 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .anim-glide .glide-click {
-      position: absolute;
-      left: 56px;
-      top: 26px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid #22d3ee;
-      opacity: 0;
-      animation: clickBurst 0.45s ease-out 0.62s forwards;
-    }
-    @keyframes cursorGlide {
-      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
-      20% { opacity: 1; }
-      70% { transform: translate(44px, -24px) scale(1); }
-      85% { transform: translate(44px, -24px) scale(0.84); }
-      100% { transform: translate(44px, -24px) scale(1); }
-    }
-    @keyframes clickBurst {
-      0% { transform: scale(0.3); opacity: 1; }
-      100% { transform: scale(1.8); opacity: 0; }
-    }
-
-    /* 3. Cyber Scan */
-    .anim-scan .scan-box {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
-      border: 1.5px solid #355084;
-      background: rgba(19, 27, 46, 0.9);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.22);
-    }
-    .anim-scan .scan-beam {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, transparent, #38bdf8, #2563eb, transparent);
-      box-shadow: 0 0 14px #38bdf8;
-      animation: scanSweep 0.95s ease-in-out forwards;
-    }
-    @keyframes scanSweep {
-      0% { top: -6px; opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 1; }
-      100% { top: 98px; opacity: 0; }
-    }
-
-    /* 4. Minimal Fade */
-    .anim-fade .fade-badge {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      background: var(--surface-2);
-      border: 1.5px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: minimalPop 0.65s ease-out forwards;
-    }
-    @keyframes minimalPop {
-      from { transform: scale(0.86); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .select-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .select-row select {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      color: var(--text);
-      font-size: 13.5px;
-      outline: none;
     }
   </style>
 </head>
@@ -730,6 +634,7 @@
     <!-- Main Trackpad + Dedicated Scroll Strip -->
     <div class="pad-wrap">
       <div class="trackpad" id="trackpad">
+        <canvas class="trail-canvas" id="trailCanvas"></canvas>
         <div class="pad-hint" id="padHint">
           <div style="margin-bottom:8px;opacity:0.75;">
             <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#7c93b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -827,19 +732,10 @@
         <span>Haptic Vibration</span>
         <input type="checkbox" id="chkHaptics" checked />
       </label>
-      <div class="field">
-        <label for="animSelect">Opening Animation</label>
-        <div class="select-row">
-          <select id="animSelect">
-            <option value="pulse">Pulse Orb</option>
-            <option value="glide">Cursor Glide</option>
-            <option value="scan">Cyber Scan</option>
-            <option value="fade">Minimal Fade</option>
-            <option value="none">Off (Instant)</option>
-          </select>
-          <button class="icon-btn" id="btnPreviewAnim" type="button">Preview</button>
-        </div>
-      </div>
+      <label class="toggle-row">
+        <span>Finger Glow Trail</span>
+        <input type="checkbox" id="chkTouchTrail" checked />
+      </label>
       <button class="primary-btn" id="btnCloseSettingsDone" type="button">Done</button>
     </div>
   </div>
@@ -865,7 +761,7 @@
         tapClick: saved.tapClick !== false,
         naturalScroll: saved.naturalScroll !== false,
         haptics: saved.haptics !== false,
-        openAnim: saved.openAnim || "pulse",
+        touchTrail: saved.touchTrail !== false,
       };
 
       function saveCfg() {
@@ -898,31 +794,20 @@
       const chkTapClick = document.getElementById("chkTapClick");
       const chkNaturalScroll = document.getElementById("chkNaturalScroll");
       const chkHaptics = document.getElementById("chkHaptics");
-      const animSelect = document.getElementById("animSelect");
+      const chkTouchTrail = document.getElementById("chkTouchTrail");
+      const trailCanvas = document.getElementById("trailCanvas");
+      const trailCtx = trailCanvas.getContext("2d");
       const splash = document.getElementById("splash");
       const splashStage = document.getElementById("splashStage");
 
-      // Opening Animation Engine
+      // Pulse Orb Opening Splash (default)
       const MOUSE_SVG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>`;
-      const CURSOR_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="#4f8cff" stroke-width="1.5"><path d="M5 3l14 9-6 1.8L10.5 20z"/></svg>`;
       let splashTimer = null;
 
-      function playOpeningAnimation(styleName) {
+      function playOpeningAnimation() {
         clearTimeout(splashTimer);
-        if (!styleName || styleName === "none") {
-          splash.classList.add("hidden");
-          return;
-        }
-        splash.className = "splash anim-" + styleName;
-        if (styleName === "pulse") {
-          splashStage.innerHTML = `<div class="orb-ring"></div><div class="orb-ring r2"></div><div class="orb-core">${MOUSE_SVG}</div>`;
-        } else if (styleName === "glide") {
-          splashStage.innerHTML = `<div class="glide-pad"><div class="glide-click"></div><div class="glide-cursor">${CURSOR_SVG}</div></div>`;
-        } else if (styleName === "scan") {
-          splashStage.innerHTML = `<div class="scan-box">${MOUSE_SVG}<div class="scan-beam"></div></div>`;
-        } else {
-          splashStage.innerHTML = `<div class="fade-badge">${MOUSE_SVG}</div>`;
-        }
+        splash.className = "splash anim-pulse";
+        splashStage.innerHTML = `<div class="orb-ring"></div><div class="orb-ring r2"></div><div class="orb-core">${MOUSE_SVG}</div>`;
         splashTimer = setTimeout(() => splash.classList.add("hidden"), 1150);
       }
 
@@ -930,6 +815,89 @@
         clearTimeout(splashTimer);
         splash.classList.add("hidden");
       });
+
+      // Finger-follow Glow & Trail Effect
+      const trailPoints = [];
+      let trailRaf = null;
+
+      function syncTrailCanvasSize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = trackpad.clientWidth;
+        const h = trackpad.clientHeight;
+        if (trailCanvas.width !== Math.round(w * dpr) || trailCanvas.height !== Math.round(h * dpr)) {
+          trailCanvas.width = Math.round(w * dpr);
+          trailCanvas.height = Math.round(h * dpr);
+          trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function addTrailPoint(clientX, clientY) {
+        if (!cfg.touchTrail) return;
+        syncTrailCanvasSize();
+        const rect = trackpad.getBoundingClientRect();
+        trailPoints.push({
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          life: 1.0,
+        });
+        if (trailPoints.length > 48) trailPoints.shift();
+        if (!trailRaf) trailRaf = requestAnimationFrame(renderTrailFrame);
+      }
+
+      function renderTrailFrame() {
+        trailRaf = null;
+        const w = trackpad.clientWidth;
+        const h = trackpad.clientHeight;
+        trailCtx.clearRect(0, 0, w, h);
+
+        if (!cfg.touchTrail && trailPoints.length > 0) {
+          trailPoints.length = 0;
+          return;
+        }
+
+        for (let i = trailPoints.length - 1; i >= 0; i--) {
+          trailPoints[i].life -= 0.055;
+          if (trailPoints[i].life <= 0) trailPoints.splice(i, 1);
+        }
+
+        // Draw glowing comet tail
+        if (trailPoints.length > 1) {
+          for (let i = 1; i < trailPoints.length; i++) {
+            const p0 = trailPoints[i - 1];
+            const p1 = trailPoints[i];
+            if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 90) continue;
+            const alpha = Math.max(0, p1.life * 0.65);
+            trailCtx.beginPath();
+            trailCtx.moveTo(p0.x, p0.y);
+            trailCtx.lineTo(p1.x, p1.y);
+            trailCtx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+            trailCtx.lineWidth = Math.max(1.5, p1.life * 10);
+            trailCtx.lineCap = "round";
+            trailCtx.stroke();
+          }
+        }
+
+        // Draw glowing finger orb under active touches
+        if (cfg.touchTrail) {
+          const rect = trackpad.getBoundingClientRect();
+          for (const pt of activeTouches.values()) {
+            const fx = pt.x - rect.left;
+            const fy = pt.y - rect.top;
+            const grad = trailCtx.createRadialGradient(fx, fy, 2, fx, fy, 28);
+            grad.addColorStop(0, "rgba(186, 230, 253, 0.95)");
+            grad.addColorStop(0.35, "rgba(56, 189, 248, 0.55)");
+            grad.addColorStop(1, "rgba(14, 165, 233, 0)");
+            trailCtx.fillStyle = grad;
+            trailCtx.beginPath();
+            trailCtx.arc(fx, fy, 28, 0, Math.PI * 2);
+            trailCtx.fill();
+          }
+        }
+
+        if (trailPoints.length > 0 || (cfg.touchTrail && activeTouches.size > 0)) {
+          trailRaf = requestAnimationFrame(renderTrailFrame);
+        }
+      }
 
       // Sync UI settings
       sensRange.value = cfg.sensitivity;
@@ -939,9 +907,9 @@
       chkTapClick.checked = cfg.tapClick;
       chkNaturalScroll.checked = cfg.naturalScroll;
       chkHaptics.checked = cfg.haptics;
-      animSelect.value = cfg.openAnim;
+      chkTouchTrail.checked = cfg.touchTrail;
 
-      playOpeningAnimation(cfg.openAnim);
+      playOpeningAnimation();
 
       function vibrate(ms = 12) {
         if (cfg.haptics && navigator.vibrate) {
@@ -1132,9 +1100,13 @@
       chkTapClick.onchange = () => { cfg.tapClick = chkTapClick.checked; saveCfg(); };
       chkNaturalScroll.onchange = () => { cfg.naturalScroll = chkNaturalScroll.checked; saveCfg(); };
       chkHaptics.onchange = () => { cfg.haptics = chkHaptics.checked; saveCfg(); };
-      animSelect.onchange = () => { cfg.openAnim = animSelect.value; saveCfg(); };
-      document.getElementById("btnPreviewAnim").onclick = () => {
-        playOpeningAnimation(animSelect.value);
+      chkTouchTrail.onchange = () => {
+        cfg.touchTrail = chkTouchTrail.checked;
+        if (!cfg.touchTrail) {
+          trailPoints.length = 0;
+          trailCtx.clearRect(0, 0, trackpad.clientWidth, trackpad.clientHeight);
+        }
+        saveCfg();
       };
 
       // Fullscreen toggle
@@ -1313,6 +1285,7 @@
         }
         for (const t of e.changedTouches) {
           activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+          addTrailPoint(t.clientX, t.clientY);
         }
         maxFingers = Math.max(maxFingers, activeTouches.size);
         if (activeTouches.size === 2) {
@@ -1331,6 +1304,7 @@
           const dy = t.clientY - prev.y;
           prev.x = t.clientX;
           prev.y = t.clientY;
+          addTrailPoint(t.clientX, t.clientY);
           totalMoveDist += Math.hypot(dx, dy);
           pendingDx += dx;
           pendingDy += dy;
@@ -1353,6 +1327,7 @@
             sumDy += t.clientY - prev.y;
             prev.x = t.clientX;
             prev.y = t.clientY;
+            addTrailPoint(t.clientX, t.clientY);
             movedCount++;
           }
           if (movedCount > 0) {
