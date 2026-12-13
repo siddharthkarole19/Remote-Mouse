@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import hmac
 import json
+import re
 import socket
+import subprocess
+import sys
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -41,6 +44,68 @@ def get_local_ips() -> list[str]:
         pass
 
     return ips or ["127.0.0.1"]
+
+
+def get_labeled_ips() -> list[tuple[str, str]]:
+    """Return [(adapter_label, ipv4), ...] identifying USB Tether, Wi-Fi, Hotspot, and LAN."""
+    base_ips = get_local_ips()
+    labels_by_ip: dict[str, str] = {}
+
+    if sys.platform == "win32":
+        try:
+            res = subprocess.run(
+                ["ipconfig", "/all"],
+                capture_output=True,
+                text=True,
+                timeout=4,
+            )
+            if res.returncode == 0:
+                cur_header = ""
+                cur_desc = ""
+                for line in res.stdout.splitlines():
+                    if line and not line.startswith(" "):
+                        cur_header = line.strip().lower()
+                        cur_desc = ""
+                    elif "description" in line.lower() and ":" in line:
+                        cur_desc = line.split(":", 1)[1].strip().lower()
+                    elif "ipv4 address" in line.lower() and ":" in line:
+                        m = re.search(r"(\d+\.\d+\.\d+\.\d+)", line)
+                        if not m:
+                            continue
+                        ip = m.group(1)
+                        if ip.startswith("127."):
+                            continue
+                        combined = f"{cur_header} {cur_desc}"
+                        if any(k in combined for k in ("rndis", "usb", "tether", "android", "apple mobile", "iphone")):
+                            labels_by_ip[ip] = "USB Tether"
+                        elif "wi-fi" in cur_header or "wireless" in cur_header:
+                            labels_by_ip[ip] = "Hotspot" if ip == "192.168.137.1" else "Wi-Fi"
+                        elif "ethernet" in cur_header:
+                            # Secondary Ethernet adapters (Ethernet 2, etc.) are often USB Tethering
+                            if re.search(r"ethernet\s+\d+", cur_header) and ip != base_ips[0]:
+                                labels_by_ip[ip] = "USB / Alt LAN"
+                            else:
+                                labels_by_ip[ip] = "LAN"
+        except Exception:
+            pass
+
+    result: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for ip in [*base_ips, *labels_by_ip.keys()]:
+        if ip in seen or ip.startswith("127."):
+            continue
+        seen.add(ip)
+        lbl = labels_by_ip.get(ip)
+        if not lbl:
+            if ip.startswith("192.168.42.") or ip.startswith("172.20.10."):
+                lbl = "USB Tether"
+            elif ip == "192.168.137.1":
+                lbl = "Hotspot"
+            else:
+                lbl = "Network"
+        result.append((lbl, ip))
+
+    return result or [("Local", "127.0.0.1")]
 
 
 class ServerState:
@@ -99,6 +164,12 @@ def _handle_input_message(ctrl: WinMouseController, msg: dict) -> Optional[dict]
         ctrl.zoom(float(msg.get("d", 0.0)))
     elif t == "k":
         ctrl.key_tap(str(msg.get("k", "")))
+    elif t == "kd":
+        ctrl.key_down(str(msg.get("k", "")), repeat=bool(msg.get("rep", False)))
+    elif t == "ku":
+        ctrl.key_up(str(msg.get("k", "")))
+    elif t == "release_all":
+        ctrl.release_all_buttons()
     elif t == "sc":
         keys = msg.get("keys")
         if isinstance(keys, list):

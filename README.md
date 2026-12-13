@@ -1,6 +1,6 @@
 # Remote Mouse — Phone-to-Windows Trackpad
 
-**Version:** `v1.0.0`
+**Version:** `v1.1.0`
 
 > Turn any Android phone or iPhone into a wireless trackpad, scroll wheel, and quick keyboard for your Windows laptop over Wi-Fi or a mobile hotspot — with **1-click setup**.
 
@@ -32,7 +32,11 @@
 ---
 
 ### Step 2: Connect Your Mobile Phone
-Make sure your **laptop and phone are on the same Wi-Fi network** (or connect your laptop to your **phone's mobile hotspot**), then choose either method:
+You can connect over **Wi-Fi / Hotspot** OR a **USB Cable** (for ~1–3ms ultra-low latency):
+
+- **USB Cable (Lowest Latency):**
+  - **USB Tethering (Android & iPhone, no extra tools):** Plug in your USB cable, enable **USB Tethering** on your phone, click **↻** next to `Laptop IP` in the laptop app to pick the USB IP, and scan the QR code.
+  - **Android ADB USB Tunnel:** With USB Debugging enabled and `adb` installed, click **🔌 USB Mode** in the laptop app to forward `127.0.0.1:8765` directly over USB.
 
 - **Method A — Instant QR Scan (Recommended, no file transfer needed):**
   1. Point your phone's camera at the **QR code** shown in the laptop window and open the link.
@@ -72,6 +76,6 @@ To control elevated apps too:
 ---
 
 ## Features & Project Highlights
-- **Native Windows Input:** Powered by Win32 `SendInput` with per-monitor DPI awareness and sub-pixel cursor smoothing.
-- **Desktop Control Panel:** Built-in ON/OFF server toggle, live IP & port selector, optional 4-digit PIN, single-phone connection lock (`1 / 1`), scannable QR code, and activity log.
-- **Zero-Dependency Mobile UI:** Self-contained single-file web app ([`mobile/remote-mouse.html`](mobile/remote-mouse.html)) with selectable opening animations (`Pulse Orb`, `Cursor Glide`, `Cyber Scan`, `Minimal Fade`, `Off`).
+- **Native Windows Input:** Powered by Win32 `SendInput` with per-monitor DPI awareness, hardware scancodes, and sub-pixel cursor smoothing.
+- **Desktop Control Panel:** Material-dark UI with ON/OFF server toggle, 1-click **Switch to USB / Wireless** (USB Tethering & ADB), live IP & port selector, optional 4-digit PIN, single-phone connection lock (`1 / 1`), scannable QR code, and activity log.
+- **Zero-Dependency Mobile UI:** Self-contained single-file web app ([`mobile/remote-mouse.html`](mobile/remote-mouse.html)) with toggleable **Finger Glow Trail**, **Pulse Orb** splash, and a customizable landscape **FPS Game Controller** HUD.

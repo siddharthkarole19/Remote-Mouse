@@ -137,3 +137,18 @@ def test_uipi_blocked_flag():
     ctrl = WinMouseController(send_fn=lambda _inputs: 0)
     ctrl.click("left")
     assert ctrl.last_uipi_blocked is True
+
+
+def test_key_down_up_and_release_all():
+    recorded, send_fn = make_recorder()
+    ctrl = WinMouseController(send_fn=send_fn)
+
+    assert ctrl.key_down("w") is True
+    assert ctrl.key_down("w") is True  # idempotent while held
+    assert ctrl.key_down("d") is True
+    assert len(recorded) == 2
+
+    ctrl.release_all_buttons()
+    assert len(ctrl._pressed_keys) == 0
+    assert len(recorded) == 4
+    assert all(inp.ki.dwFlags & KEYEVENTF_KEYUP for inp in recorded[2:])

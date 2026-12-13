@@ -499,6 +499,376 @@
       object-fit: cover;
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+
+    /* Red & Fire Gaming Theme (Landscape) */
+    body.fire-theme {
+      --bg: #110303;
+      --surface: #1d0606;
+      --surface-2: #2e0a08;
+      --border: rgba(255, 94, 34, 0.55);
+      --text: #fff3eb;
+      --muted: #d99076;
+      --accent: #ff3b1f;
+      --accent-bright: #ff8c1a;
+      --accent-glow: rgba(255, 68, 20, 0.38);
+      background: radial-gradient(circle at 50% 100%, #3a0b05 0%, #160303 52%, #090101 100%);
+    }
+    body.fire-theme.css-landscape .app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100dvh;
+      height: 100vw;
+      transform: rotate(90deg) translateY(-100%);
+      transform-origin: top left;
+    }
+    body.fire-theme .extra-bar,
+    body.fire-theme .pad-wrap,
+    body.fire-theme .mouse-buttons,
+    body.fire-theme .kbd-drawer {
+      display: none !important;
+    }
+    body.fire-theme .app {
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Fire Transition Splash */
+    .fire-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: radial-gradient(circle at 50% 55%, #5c1104 0%, #1d0402 58%, #070101 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    }
+    .fire-splash.hidden {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .fire-splash.landscape-rot {
+      width: 100dvh;
+      height: 100vw;
+      inset: auto;
+      top: 0;
+      left: 0;
+      transform: rotate(90deg) translateY(-100%);
+      transform-origin: top left;
+    }
+    .fire-splash.landscape-rot.hidden {
+      transform: rotate(90deg) translateY(-100%) scale(1.08);
+    }
+    .fire-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 115, 0, 0.25) 50%, transparent 80%);
+      animation: fireSweep 0.9s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes fireSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .fire-stage {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fire-core {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffd166, #ff5400 55%, #b91c1c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 0 38px rgba(255, 77, 0, 0.85), 0 0 70px rgba(255, 30, 0, 0.45);
+      animation: firePop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fire-ring {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2.5px solid #ff5400;
+      animation: fireRing 1.05s ease-out forwards;
+    }
+    .fire-ring.r2 {
+      animation-delay: 0.2s;
+      border-color: #ffb703;
+    }
+    @keyframes firePop {
+      0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+      60% { transform: scale(1.16) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes fireRing {
+      0% { transform: scale(0.9); opacity: 0.95; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+    .fire-title {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #ffb703;
+      text-shadow: 0 0 18px rgba(255, 84, 0, 0.75);
+    }
+    .fire-sub {
+      font-size: 12px;
+      color: #f4a28c;
+    }
+
+    /* Game Picker Card */
+    .game-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.25), rgba(255, 94, 0, 0.14));
+      border: 1.5px solid rgba(255, 94, 34, 0.65);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .game-card:active { transform: scale(0.98); }
+    .game-card-title { font-size: 15px; font-weight: 800; color: #ffb703; }
+    .game-card-sub { font-size: 11.5px; color: #f4a28c; margin-top: 2px; }
+
+    /* BGMI Battleground HUD */
+    .bgmi-hud {
+      display: none;
+      flex: 1;
+      position: relative;
+      border-radius: var(--radius);
+      border: 1.5px solid rgba(255, 84, 0, 0.55);
+      background:
+        radial-gradient(circle at 20% 85%, rgba(255, 59, 31, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(255, 140, 26, 0.18) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(28, 6, 6, 0.92) 0%, rgba(12, 2, 2, 0.96) 100%);
+      box-shadow: inset 0 0 28px rgba(255, 60, 0, 0.18), 0 0 18px rgba(255, 59, 31, 0.18);
+      overflow: hidden;
+      touch-action: none;
+    }
+    body.fire-theme .bgmi-hud {
+      display: block;
+    }
+
+    .hud-aim-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      color: rgba(255, 160, 110, 0.25);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-top-cluster {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      background: rgba(34, 8, 8, 0.85);
+      border: 1.5px solid rgba(255, 94, 34, 0.58);
+      color: #ffe8db;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 0 10px rgba(255, 59, 31, 0.18);
+    }
+    .hud-btn.round {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 11px;
+    }
+    .hud-btn.fire {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff7b00, #dc2626 75%);
+      border: 2px solid #ffb703;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 0 22px rgba(255, 68, 0, 0.55);
+    }
+    .hud-btn.fire-sm {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6a00, #b91c1c 80%);
+      border: 1.5px solid #ff9e00;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hud-btn.scope {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border-color: #ffb703;
+      color: #ffd166;
+    }
+    .hud-btn.pressed, .hud-btn.active {
+      background: linear-gradient(135deg, #ff5400, #ffb703);
+      border-color: #fff3eb;
+      color: #160303;
+      transform: scale(0.94);
+      box-shadow: 0 0 18px rgba(255, 140, 26, 0.7);
+    }
+
+    /* Virtual Joystick */
+    .joy-base {
+      position: absolute;
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 94, 34, 0.6);
+      background: radial-gradient(circle, rgba(255, 68, 0, 0.14) 0%, rgba(16, 3, 3, 0.72) 72%);
+      box-shadow: inset 0 0 18px rgba(255, 60, 0, 0.25);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .joy-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffb703, #ff4500 80%);
+      border: 2px solid #ffe8db;
+      box-shadow: 0 0 16px rgba(255, 94, 0, 0.7);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+    }
+    .joy-label {
+      position: absolute;
+      bottom: -16px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .joy-base.sprinting {
+      border-color: #ffb703;
+      box-shadow: 0 0 22px rgba(255, 183, 3, 0.65), inset 0 0 20px rgba(255, 100, 0, 0.45);
+    }
+
+    .hud-ctrl {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+    }
+    body.hud-editing .hud-ctrl {
+      outline: 1.5px dashed rgba(255, 183, 3, 0.6);
+      outline-offset: 3px;
+    }
+    body.hud-editing .hud-ctrl.hud-selected {
+      outline: 2.5px solid #ffffff;
+      box-shadow: 0 0 18px rgba(255, 183, 3, 0.9);
+      z-index: 25;
+    }
+
+    .hud-editor-bar {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(20, 4, 4, 0.94);
+      border: 1.5px solid #ffb703;
+      border-radius: 14px;
+      padding: 6px 10px;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      max-width: 96%;
+    }
+    body.hud-editing .hud-editor-bar {
+      display: flex;
+    }
+    .hud-inspector {
+      display: none;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(20, 4, 4, 0.95);
+      border: 1.5px solid rgba(255, 94, 34, 0.75);
+      border-radius: 14px;
+      padding: 8px 12px;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 96%;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      font-size: 11.5px;
+    }
+    body.hud-editing .hud-inspector {
+      display: flex;
+    }
+    .hud-inspector label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #f4a28c;
+      font-weight: 600;
+    }
+    .hud-inspector input[type="range"] {
+      width: 78px;
+    }
+    .hud-inspector select {
+      background: #120303;
+      color: #fff3eb;
+      border: 1px solid rgba(255, 94, 34, 0.6);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 11.5px;
+    }
+
     .watermark-row {
       display: flex;
       align-items: center;
@@ -606,6 +976,18 @@
     <div class="splash-sub">Tap anywhere to skip</div>
   </div>
 
+  <!-- Red & Fire Gaming Transition Splash -->
+  <div class="fire-splash hidden" id="fireSplash">
+    <div class="fire-sweep"></div>
+    <div class="fire-stage">
+      <div class="fire-ring"></div>
+      <div class="fire-ring r2"></div>
+      <div class="fire-core">🔥</div>
+    </div>
+    <div class="fire-title">FPS HUD ACTIVATED</div>
+    <div class="fire-sub">Landscape FPS Fire Mode &bull; Tap to skip</div>
+  </div>
+
   <div class="app">
     <!-- Top Bar -->
     <div class="topbar">
@@ -614,6 +996,8 @@
         <span id="statusText">Disconnected</span>
       </button>
       <div class="top-actions">
+        <button class="icon-btn" id="btnEditHud" type="button" style="display:none;">🛠 Edit HUD</button>
+        <button class="icon-btn" id="btnExitGaming" type="button" style="display:none;">✕ Exit FPS</button>
         <button class="icon-btn" id="btnKeyboard" type="button" title="Keyboard">⌨ Keys</button>
         <button class="icon-btn" id="btnFullscreen" type="button" title="Fullscreen">⛶</button>
         <button class="icon-btn" id="btnSettings" type="button" title="Settings">⚙</button>
@@ -690,6 +1074,74 @@
         <span>▼</span>
       </div>
     </div>
+
+    <!-- FPS Game Controller HUD -->
+    <div class="bgmi-hud" id="bgmiHud">
+      <div class="hud-aim-hint">
+        DRAG ANYWHERE TO AIM<br />
+        WASD Joystick &bull; Fire &bull; Scope
+      </div>
+
+      <!-- HUD Editor Bars (only visible in Edit Mode) -->
+      <div class="hud-editor-bar" id="hudEditorBar">
+        <span style="font-size:11.5px;font-weight:700;color:#ffb703;">🛠 Drag Controls</span>
+        <button class="icon-btn" id="btnHudReset" type="button" style="padding:4px 8px;font-size:11px;">Reset</button>
+        <button class="icon-btn active" id="btnHudSave" type="button" style="padding:4px 10px;font-size:11px;">✓ Save</button>
+      </div>
+      <div class="hud-inspector" id="hudInspector">
+        <span id="inspName" style="font-weight:800;color:#ffb703;">Select Control</span>
+        <label>Size <input type="range" id="inspSize" min="0.6" max="1.8" step="0.05" value="1" /><span id="inspSizeVal">1.0x</span></label>
+        <label id="inspKeyWrap">Key
+          <select id="inspKey">
+            <option value="mouse_left">Left Click (Fire)</option>
+            <option value="mouse_right">Right Click (Scope)</option>
+            <option value="space">Space (Jump)</option>
+            <option value="r">R (Reload)</option>
+            <option value="c">C (Crouch)</option>
+            <option value="z">Z (Prone)</option>
+            <option value="q">Q (Peek L)</option>
+            <option value="e">E (Peek R)</option>
+            <option value="f">F (Loot)</option>
+            <option value="g">G</option>
+            <option value="h">H</option>
+            <option value="b">B (Fire Mode)</option>
+            <option value="m">M (Map)</option>
+            <option value="tab">Tab (Bag)</option>
+            <option value="shift">Shift</option>
+            <option value="ctrl">Ctrl</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label id="inspSprintWrap" style="display:none;">Sprint <input type="range" id="inspSprint" min="0.55" max="0.9" step="0.02" value="0.76" /><span id="inspSprintVal">76%</span></label>
+        <label>Aim Sens <input type="range" id="inspAimSens" min="0.4" max="4.5" step="0.1" value="1.6" /><span id="inspAimSensVal">1.6x</span></label>
+      </div>
+
+      <button class="hud-btn hud-ctrl" data-hud-id="peek_l" type="button">⤺ Peek L</button>
+      <button class="hud-btn hud-ctrl" data-hud-id="peek_r" type="button">Peek R ⤻</button>
+      <button class="hud-btn hud-ctrl" data-hud-id="loot" type="button">✋ Loot</button>
+
+      <!-- Left Claw Fire -->
+      <button class="hud-btn fire-sm hud-ctrl" id="hudFireLeft" data-hud-id="fire_left" type="button">FIRE</button>
+
+      <!-- Left Analog Joystick (WASD + Long-Drag to Sprint) -->
+      <div class="joy-base hud-ctrl" id="joyBase" data-hud-id="joy">
+        <div class="joy-knob" id="joyKnob"></div>
+        <div class="joy-label" id="joyLabel">MOVE (WASD)</div>
+      </div>
+
+      <!-- Right Tactical Controls -->
+      <button class="hud-btn scope hud-ctrl" id="hudScope" data-hud-id="scope" type="button">⊕<br />Scope</button>
+      <button class="hud-btn round hud-ctrl" data-hud-id="reload" type="button">↻<br />Reload</button>
+      <button class="hud-btn round hud-ctrl" data-hud-id="jump" type="button">▲<br />Jump</button>
+      <button class="hud-btn round hud-ctrl" data-hud-id="crouch" type="button">▼<br />Crouch</button>
+      <button class="hud-btn round hud-ctrl" data-hud-id="prone" type="button">▬<br />Prone</button>
+      <button class="hud-btn fire hud-ctrl" id="hudFireMain" data-hud-id="fire_main" type="button">🔥 FIRE</button>
+    </div>
+
 
     <!-- Physical-style Left / Middle / Right Mouse Buttons -->
     <div class="mouse-buttons">
@@ -769,8 +1221,39 @@
         <span>Finger Glow Trail</span>
         <input type="checkbox" id="chkTouchTrail" checked />
       </label>
+      <button class="icon-btn" id="btnOpenGaming" type="button" style="justify-content:center;padding:10px;border-color:rgba(255,94,34,0.55);color:#ffb703;">
+        🎮 Gaming Controller
+      </button>
       <button class="primary-btn" id="btnCloseSettingsDone" type="button">Done</button>
       
+    </div>
+  </div>
+
+  <!-- Gaming Controller Picker Modal -->
+  <div class="modal-bg" id="gameModal">
+    <div class="modal">
+      <h2>
+        🎮 Gaming Controller
+        <button class="icon-btn" id="btnCloseGame" type="button">✕</button>
+      </h2>
+      <div style="font-size:12.5px;color:var(--muted);">
+        Choose a game layout to switch the trackpad into a dedicated HUD:
+      </div>
+      <button class="game-card" id="btnSelectBGMI" type="button">
+        <div>
+          <div class="game-card-title">🔥 FPS Game Controller</div>
+          <div class="game-card-sub">Landscape FPS HUD &bull; Joystick, Fire, Scope, Peek, Jump, Crouch</div>
+        </div>
+        <span style="font-size:18px;color:#ffb703;">▶</span>
+      </button>
+      <button class="icon-btn" id="btnCustomizeBGMI" type="button" style="justify-content:center;padding:10px;border-color:rgba(255,183,3,0.55);color:#ffb703;">
+        🛠 Customize FPS HUD (Layout, Size, Keys, Sens)
+      </button>
+
+
+      <button class="icon-btn" id="btnDisableGaming" type="button" style="justify-content:center;padding:10px;">
+        Return to Normal Mouse
+      </button>
     </div>
   </div>
 
@@ -796,6 +1279,9 @@
         naturalScroll: saved.naturalScroll !== false,
         haptics: saved.haptics !== false,
         touchTrail: saved.touchTrail !== false,
+        bgmiSens: Number(saved.bgmiSens || saved.sensitivity || 1.6),
+        sprintThresh: Number(saved.sprintThresh || 0.76),
+        hudItems: saved.hudItems || null,
       };
 
       function saveCfg() {
@@ -1119,6 +1605,464 @@
       document.getElementById("btnSettings").onclick = () => settingsModal.classList.add("open");
       document.getElementById("btnCloseSettings").onclick = () => settingsModal.classList.remove("open");
       document.getElementById("btnCloseSettingsDone").onclick = () => settingsModal.classList.remove("open");
+
+      // Gaming Controller & Customizable FPS Fire HUD
+      const gameModal = document.getElementById("gameModal");
+      const fireSplash = document.getElementById("fireSplash");
+      const bgmiHud = document.getElementById("bgmiHud");
+      const btnExitGaming = document.getElementById("btnExitGaming");
+      const btnEditHud = document.getElementById("btnEditHud");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      let fireSplashTimer = null;
+      let hudEditing = false;
+      let selectedHudId = "fire_main";
+
+      const DEFAULT_HUD_ITEMS = {
+        joy:       { name: "Joystick (WASD)", x: 14, y: 74, scale: 1.0, act: "joy" },
+        fire_left: { name: "Left Fire",       x: 9,  y: 30, scale: 1.0, act: "mouse_left" },
+        peek_l:    { name: "Peek Left",       x: 10, y: 10, scale: 1.0, act: "key", key: "q" },
+        peek_r:    { name: "Peek Right",      x: 24, y: 10, scale: 1.0, act: "key", key: "e" },
+        loot:      { name: "Loot / Use",      x: 88, y: 10, scale: 1.0, act: "key", key: "f" },
+        scope:     { name: "Scope",           x: 91, y: 34, scale: 1.0, act: "mouse_right" },
+        reload:    { name: "Reload",          x: 79, y: 38, scale: 1.0, act: "key", key: "r" },
+        jump:      { name: "Jump",            x: 74, y: 60, scale: 1.0, act: "key", key: "space" },
+        crouch:    { name: "Crouch",          x: 77, y: 84, scale: 1.0, act: "key", key: "c" },
+        prone:     { name: "Prone",           x: 88, y: 88, scale: 1.0, act: "key", key: "z" },
+        fire_main: { name: "Main Fire",       x: 90, y: 64, scale: 1.0, act: "mouse_left" },
+      };
+
+      function cloneDefaultHud() {
+        return JSON.parse(JSON.stringify(DEFAULT_HUD_ITEMS));
+      }
+      if (!cfg.hudItems || typeof cfg.hudItems !== "object") {
+        cfg.hudItems = cloneDefaultHud();
+      } else {
+        for (const [k, def] of Object.entries(DEFAULT_HUD_ITEMS)) {
+          if (!cfg.hudItems[k]) cfg.hudItems[k] = { ...def };
+        }
+      }
+
+      const inspName = document.getElementById("inspName");
+      const inspSize = document.getElementById("inspSize");
+      const inspSizeVal = document.getElementById("inspSizeVal");
+      const inspKeyWrap = document.getElementById("inspKeyWrap");
+      const inspKey = document.getElementById("inspKey");
+      const inspSprintWrap = document.getElementById("inspSprintWrap");
+      const inspSprint = document.getElementById("inspSprint");
+      const inspSprintVal = document.getElementById("inspSprintVal");
+      const inspAimSens = document.getElementById("inspAimSens");
+      const inspAimSensVal = document.getElementById("inspAimSensVal");
+
+      function applyHudLayout() {
+        bgmiHud.querySelectorAll("[data-hud-id]").forEach((el) => {
+          const item = cfg.hudItems[el.dataset.hudId];
+          if (!item) return;
+          el.style.left = item.x + "%";
+          el.style.top = item.y + "%";
+          el.style.transform = `translate(-50%, -50%) scale(${item.scale})`;
+        });
+      }
+
+      function selectHudControl(id) {
+        selectedHudId = id;
+        bgmiHud.querySelectorAll("[data-hud-id]").forEach((el) => {
+          el.classList.toggle("hud-selected", hudEditing && el.dataset.hudId === id);
+        });
+        const item = cfg.hudItems[id];
+        if (!item) return;
+        inspName.textContent = item.name;
+        inspSize.value = item.scale;
+        inspSizeVal.textContent = Number(item.scale).toFixed(2) + "x";
+        const isJoy = id === "joy";
+        inspKeyWrap.style.display = isJoy ? "none" : "inline-flex";
+        inspSprintWrap.style.display = isJoy ? "inline-flex" : "none";
+        if (!isJoy) {
+          inspKey.value = item.act === "key" ? item.key : item.act;
+        }
+        inspSprint.value = cfg.sprintThresh;
+        inspSprintVal.textContent = Math.round(cfg.sprintThresh * 100) + "%";
+        inspAimSens.value = cfg.bgmiSens;
+        inspAimSensVal.textContent = cfg.bgmiSens.toFixed(1) + "x";
+      }
+
+      applyHudLayout();
+
+      document.getElementById("btnOpenGaming").onclick = () => {
+        settingsModal.classList.remove("open");
+        gameModal.classList.add("open");
+      };
+      document.getElementById("btnCloseGame").onclick = () => gameModal.classList.remove("open");
+
+      function isCssRotated() {
+        return document.body.classList.contains("css-landscape");
+      }
+
+      function syncLandscapeMode() {
+        const isGaming = document.body.classList.contains("fire-theme");
+        if (!isGaming) {
+          document.body.classList.remove("css-landscape");
+          fireSplash.classList.remove("landscape-rot");
+          return;
+        }
+        const portrait = window.innerHeight > window.innerWidth;
+        document.body.classList.toggle("css-landscape", portrait);
+        fireSplash.classList.toggle("landscape-rot", portrait);
+      }
+      window.addEventListener("resize", syncLandscapeMode);
+
+      async function enterBgmiMode(startEditing = false) {
+        gameModal.classList.remove("open");
+        kbdDrawer.classList.remove("open");
+        btnKeyboard.classList.remove("active");
+        clearTimeout(fireSplashTimer);
+
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch {}
+
+        document.body.classList.add("fire-theme");
+        syncLandscapeMode();
+        applyHudLayout();
+        btnExitGaming.style.display = "inline-flex";
+        btnEditHud.style.display = "inline-flex";
+        btnKeyboard.style.display = "none";
+        if (themeMeta) themeMeta.setAttribute("content", "#110303");
+        sendMsg({ t: "sens", v: cfg.bgmiSens });
+
+        if (startEditing) {
+          setHudEditing(true);
+        } else {
+          setHudEditing(false);
+          fireSplash.classList.remove("hidden");
+          vibrate(25);
+          fireSplashTimer = setTimeout(() => fireSplash.classList.add("hidden"), 1250);
+        }
+      }
+
+      function setHudEditing(editing) {
+        hudEditing = editing;
+        document.body.classList.toggle("hud-editing", editing);
+        btnEditHud.classList.toggle("active", editing);
+        if (editing) {
+          sendMsg({ t: "release_all" });
+          selectHudControl(selectedHudId);
+        } else {
+          bgmiHud.querySelectorAll("[data-hud-id]").forEach((el) => el.classList.remove("hud-selected"));
+          saveCfg();
+        }
+      }
+
+      function exitGamingMode() {
+        clearTimeout(fireSplashTimer);
+        setHudEditing(false);
+        fireSplash.classList.add("hidden");
+        fireSplash.classList.remove("landscape-rot");
+        document.body.classList.remove("fire-theme", "css-landscape");
+        btnExitGaming.style.display = "none";
+        btnEditHud.style.display = "none";
+        btnKeyboard.style.display = "inline-flex";
+        if (themeMeta) themeMeta.setAttribute("content", "#030711");
+        try {
+          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        } catch {}
+        sendMsg({ t: "release_all" });
+        bgmiHud.querySelectorAll("button[data-hud-id]").forEach((b) => b.classList.remove("active", "pressed"));
+        sendMsg({ t: "sens", v: cfg.sensitivity });
+        gameModal.classList.remove("open");
+        vibrate(14);
+      }
+
+      fireSplash.addEventListener("click", () => {
+        clearTimeout(fireSplashTimer);
+        fireSplash.classList.add("hidden");
+      });
+      document.getElementById("btnSelectBGMI").onclick = () => enterBgmiMode(false);
+      document.getElementById("btnCustomizeBGMI").onclick = () => enterBgmiMode(true);
+      btnEditHud.onclick = () => setHudEditing(!hudEditing);
+      document.getElementById("btnHudSave").onclick = () => setHudEditing(false);
+      document.getElementById("btnHudReset").onclick = () => {
+        cfg.hudItems = cloneDefaultHud();
+        cfg.bgmiSens = 1.6;
+        cfg.sprintThresh = 0.76;
+        applyHudLayout();
+        selectHudControl(selectedHudId);
+        saveCfg();
+        vibrate(14);
+      };
+      document.getElementById("btnDisableGaming").onclick = exitGamingMode;
+      btnExitGaming.onclick = exitGamingMode;
+
+      // Inspector listeners
+      ["touchstart", "touchmove", "touchend", "mousedown"].forEach((ev) => {
+        document.getElementById("hudEditorBar").addEventListener(ev, (e) => e.stopPropagation());
+        document.getElementById("hudInspector").addEventListener(ev, (e) => e.stopPropagation());
+      });
+      inspSize.oninput = () => {
+        const item = cfg.hudItems[selectedHudId];
+        if (!item) return;
+        item.scale = Number(inspSize.value);
+        inspSizeVal.textContent = item.scale.toFixed(2) + "x";
+        applyHudLayout();
+        saveCfg();
+      };
+      inspKey.onchange = () => {
+        const item = cfg.hudItems[selectedHudId];
+        if (!item || selectedHudId === "joy") return;
+        const val = inspKey.value;
+        if (val === "mouse_left" || val === "mouse_right") {
+          item.act = val;
+          delete item.key;
+        } else {
+          item.act = "key";
+          item.key = val;
+        }
+        saveCfg();
+      };
+      inspSprint.oninput = () => {
+        cfg.sprintThresh = Number(inspSprint.value);
+        inspSprintVal.textContent = Math.round(cfg.sprintThresh * 100) + "%";
+        saveCfg();
+      };
+      inspAimSens.oninput = () => {
+        cfg.bgmiSens = Number(inspAimSens.value);
+        inspAimSensVal.textContent = cfg.bgmiSens.toFixed(1) + "x";
+        sendMsg({ t: "sens", v: cfg.bgmiSens });
+        saveCfg();
+      };
+
+      // Drag-to-reposition helper for any HUD control in Edit Mode
+      function attachHudDragEditor(el) {
+        let dragTouchId = null;
+        let startX = 0, startY = 0, origXPct = 0, origYPct = 0;
+
+        el.addEventListener("touchstart", (e) => {
+          if (!hudEditing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const id = el.dataset.hudId;
+          selectHudControl(id);
+          const t = e.changedTouches[0];
+          dragTouchId = t.identifier;
+          startX = t.clientX;
+          startY = t.clientY;
+          origXPct = cfg.hudItems[id].x;
+          origYPct = cfg.hudItems[id].y;
+        }, { passive: false });
+
+        el.addEventListener("touchmove", (e) => {
+          if (!hudEditing || dragTouchId === null) return;
+          e.preventDefault();
+          e.stopPropagation();
+          for (const t of e.changedTouches) {
+            if (t.identifier !== dragTouchId) continue;
+            const sdx = t.clientX - startX;
+            const sdy = t.clientY - startY;
+            const dx = isCssRotated() ? sdy : sdx;
+            const dy = isCssRotated() ? -sdx : sdy;
+            const hudW = isCssRotated() ? bgmiHud.clientWidth : bgmiHud.clientWidth;
+            const hudH = isCssRotated() ? bgmiHud.clientHeight : bgmiHud.clientHeight;
+            const id = el.dataset.hudId;
+            cfg.hudItems[id].x = Math.max(5, Math.min(95, origXPct + (dx / hudW) * 100));
+            cfg.hudItems[id].y = Math.max(8, Math.min(92, origYPct + (dy / hudH) * 100));
+            applyHudLayout();
+          }
+        }, { passive: false });
+
+        const endDrag = (e) => {
+          if (!hudEditing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          dragTouchId = null;
+          saveCfg();
+        };
+        el.addEventListener("touchend", endDrag, { passive: false });
+        el.addEventListener("touchcancel", endDrag, { passive: false });
+      }
+      bgmiHud.querySelectorAll("[data-hud-id]").forEach(attachHudDragEditor);
+
+      // Unified dynamic action binding for all HUD buttons
+      bgmiHud.querySelectorAll("button[data-hud-id]").forEach((btn) => {
+        let activeTouchId = null;
+        let lastX = 0, lastY = 0;
+
+        btn.addEventListener("touchstart", (e) => {
+          if (hudEditing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const item = cfg.hudItems[btn.dataset.hudId];
+          if (!item) return;
+          const t = e.changedTouches[0];
+          activeTouchId = t.identifier;
+          lastX = t.clientX;
+          lastY = t.clientY;
+          if (item.act === "mouse_right") {
+            const willHold = !btn.classList.contains("active");
+            btn.classList.toggle("active", willHold);
+            sendMsg({ t: willHold ? "d" : "u", b: "right" });
+            vibrate(14);
+            return;
+          }
+          btn.classList.add("pressed");
+          if (item.act === "mouse_left") {
+            sendMsg({ t: "d", b: "left" });
+            vibrate(18);
+          } else if (item.act === "key" && item.key) {
+            sendMsg({ t: "kd", k: item.key });
+            vibrate(12);
+          }
+        }, { passive: false });
+
+        btn.addEventListener("touchmove", (e) => {
+          if (hudEditing) return;
+          const item = cfg.hudItems[btn.dataset.hudId];
+          if (!item || item.act !== "mouse_left") return;
+          e.preventDefault();
+          e.stopPropagation();
+          for (const t of e.changedTouches) {
+            if (t.identifier === activeTouchId) {
+              const sdx = t.clientX - lastX;
+              const sdy = t.clientY - lastY;
+              lastX = t.clientX;
+              lastY = t.clientY;
+              const dx = isCssRotated() ? sdy : sdx;
+              const dy = isCssRotated() ? -sdx : sdy;
+              sendMsg({ t: "m", dx: Number(dx.toFixed(2)), dy: Number(dy.toFixed(2)) });
+            }
+          }
+        }, { passive: false });
+
+        const releaseBtn = (e) => {
+          if (hudEditing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          activeTouchId = null;
+          const item = cfg.hudItems[btn.dataset.hudId];
+          if (btn.classList.contains("pressed") && item) {
+            btn.classList.remove("pressed");
+            if (item.act === "mouse_left") sendMsg({ t: "u", b: "left" });
+            else if (item.act === "key" && item.key) sendMsg({ t: "ku", k: item.key });
+          }
+        };
+        btn.addEventListener("touchend", releaseBtn, { passive: false });
+        btn.addEventListener("touchcancel", releaseBtn, { passive: false });
+      });
+
+      // Virtual Analog Joystick -> WASD (long drag in any direction triggers Shift sprint)
+      const joyBase = document.getElementById("joyBase");
+      const joyKnob = document.getElementById("joyKnob");
+      const joyLabel = document.getElementById("joyLabel");
+      let joyTouchId = null;
+      const heldWasd = { w: false, a: false, s: false, d: false, shift: false };
+
+      function setWasdKey(k, down) {
+        if (heldWasd[k] !== down) {
+          heldWasd[k] = down;
+          if (k === "shift") {
+            sendMsg({ t: down ? "kd" : "ku", k: "shift" });
+          } else {
+            sendMsg(down ? { t: "kd", k, rep: true } : { t: "ku", k });
+          }
+        }
+      }
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.44;
+        const sdx = clientX - cx;
+        const sdy = clientY - cy;
+        let dx = isCssRotated() ? sdy : sdx;
+        let dy = isCssRotated() ? -sdx : sdy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+        const dead = maxR * 0.22;
+        const sprintThresh = maxR * cfg.sprintThresh;
+        const isSprinting = dist > sprintThresh;
+        if (isSprinting && !heldWasd.shift) vibrate(10);
+
+        joyBase.classList.toggle("sprinting", isSprinting);
+        joyLabel.textContent = isSprinting ? "⚡ SPRINTING" : "MOVE (WASD)";
+
+        setWasdKey("shift", isSprinting);
+        setWasdKey("w", dy < -dead);
+        setWasdKey("s", dy > dead);
+        setWasdKey("a", dx < -dead);
+        setWasdKey("d", dx > dead);
+      }
+
+      joyBase.addEventListener("touchstart", (e) => {
+        if (hudEditing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const t = e.changedTouches[0];
+        joyTouchId = t.identifier;
+        updateJoystick(t.clientX, t.clientY);
+      }, { passive: false });
+      joyBase.addEventListener("touchmove", (e) => {
+        if (hudEditing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        for (const t of e.changedTouches) {
+          if (t.identifier === joyTouchId) updateJoystick(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+      const endJoy = (e) => {
+        if (hudEditing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        joyTouchId = null;
+        joyKnob.style.transform = "translate(0px, 0px)";
+        joyBase.classList.remove("sprinting");
+        joyLabel.textContent = "MOVE (WASD)";
+        setWasdKey("shift", false);
+        setWasdKey("w", false);
+        setWasdKey("s", false);
+        setWasdKey("a", false);
+        setWasdKey("d", false);
+      };
+      joyBase.addEventListener("touchend", endJoy, { passive: false });
+      joyBase.addEventListener("touchcancel", endJoy, { passive: false });
+
+      // Open HUD background aim-drag
+      const hudAimTouches = new Map();
+      bgmiHud.addEventListener("touchstart", (e) => {
+        if (hudEditing) return;
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          hudAimTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        }
+      }, { passive: false });
+      bgmiHud.addEventListener("touchmove", (e) => {
+        if (hudEditing) return;
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          const prev = hudAimTouches.get(t.identifier);
+          if (!prev) continue;
+          const sdx = t.clientX - prev.x;
+          const sdy = t.clientY - prev.y;
+          prev.x = t.clientX;
+          prev.y = t.clientY;
+          const dx = isCssRotated() ? sdy : sdx;
+          const dy = isCssRotated() ? -sdx : sdy;
+          sendMsg({ t: "m", dx: Number(dx.toFixed(2)), dy: Number(dy.toFixed(2)) });
+        }
+      }, { passive: false });
+      const endHudAim = (e) => {
+        for (const t of e.changedTouches) hudAimTouches.delete(t.identifier);
+      };
+      bgmiHud.addEventListener("touchend", endHudAim, { passive: false });
+      bgmiHud.addEventListener("touchcancel", endHudAim, { passive: false });
 
       sensRange.oninput = () => {
         cfg.sensitivity = Number(sensRange.value);

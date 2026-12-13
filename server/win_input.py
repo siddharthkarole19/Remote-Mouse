@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 import math
 import sys
+import threading
 import time
 from ctypes import wintypes
 from typing import Callable, Iterable, Optional
@@ -88,13 +89,8 @@ VK_CODES: dict[str, int] = {
     "media_prev": 0xB1,
     "media_stop": 0xB2,
     "media_play_pause": 0xB3,
-    "c": 0x43,
-    "v": 0x56,
-    "x": 0x58,
-    "z": 0x5A,
-    "a": 0x41,
-    "w": 0x57,
-    "t": 0x54,
+    **{chr(c).lower(): c for c in range(0x41, 0x5B)},
+    **{str(d): 0x30 + d for d in range(10)},
 }
 
 EXTENDED_VKS = {
@@ -158,6 +154,16 @@ class INPUT(ctypes.Structure):
     ]
 
 
+def _get_scan_code(vk: int) -> int:
+    """Return Windows hardware scancode for a virtual key."""
+    if not IS_WINDOWS or vk <= 0:
+        return 0
+    try:
+        return int(ctypes.windll.user32.MapVirtualKeyW(vk, 0))
+    except OSError:
+        return 0
+
+
 def enable_dpi_awareness() -> None:
     """Enable per-monitor DPI awareness so Windows coordinates stay accurate."""
     if not IS_WINDOWS:
@@ -197,6 +203,8 @@ class WinMouseController:
         self._rem_wheel_v = 0.0
         self._rem_wheel_h = 0.0
         self._pressed_buttons: set[str] = set()
+        self._pressed_keys: set[str] = set()
+        self._repeat_threads: dict[str, threading.Event] = {}
         self.last_uipi_blocked = False
 
     def _dispatch(self, inputs: list[INPUT]) -> int:
@@ -320,19 +328,65 @@ class WinMouseController:
         ])
 
     def release_all_buttons(self) -> None:
-        """Release any held mouse buttons (safe cleanup on client disconnect)."""
+        """Release any held mouse buttons and keys (safe cleanup on client disconnect)."""
         for btn in list(self._pressed_buttons):
             self.button_up(btn)
+        for key in list(self._pressed_keys):
+            self.key_up(key)
+
+    def key_down(self, key: str, repeat: bool = False) -> bool:
+        """Press and hold a named key, optionally sending continuous repeat pulses."""
+        k = key.lower()
+        vk = VK_CODES.get(k)
+        if vk is None:
+            return False
+        if k in self._pressed_keys:
+            return True
+        self._pressed_keys.add(k)
+        scan = _get_scan_code(vk)
+        ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
+        self._dispatch([self._make_key_input(vk=vk, scan=scan, flags=ext)])
+
+        if repeat:
+            stop_ev = threading.Event()
+            self._repeat_threads[k] = stop_ev
+
+            def _repeat_loop() -> None:
+                if stop_ev.wait(0.16):
+                    return
+                while not stop_ev.is_set() and k in self._pressed_keys:
+                    self._dispatch([self._make_key_input(vk=vk, scan=scan, flags=ext)])
+                    if stop_ev.wait(0.045):
+                        break
+
+            threading.Thread(target=_repeat_loop, daemon=True).start()
+        return True
+
+    def key_up(self, key: str) -> bool:
+        """Release a held named key."""
+        k = key.lower()
+        vk = VK_CODES.get(k)
+        if vk is None:
+            return False
+        stop_ev = self._repeat_threads.pop(k, None)
+        if stop_ev is not None:
+            stop_ev.set()
+        self._pressed_keys.discard(k)
+        scan = _get_scan_code(vk)
+        ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
+        self._dispatch([self._make_key_input(vk=vk, scan=scan, flags=ext | KEYEVENTF_KEYUP)])
+        return True
 
     def key_tap(self, key: str) -> bool:
         """Tap a named key (e.g., 'enter', 'escape', 'backspace', 'vol_up')."""
         vk = VK_CODES.get(key.lower())
         if vk is None:
             return False
+        scan = _get_scan_code(vk)
         ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
         self._dispatch([
-            self._make_key_input(vk=vk, flags=ext),
-            self._make_key_input(vk=vk, flags=ext | KEYEVENTF_KEYUP),
+            self._make_key_input(vk=vk, scan=scan, flags=ext),
+            self._make_key_input(vk=vk, scan=scan, flags=ext | KEYEVENTF_KEYUP),
         ])
         return True
 
@@ -343,11 +397,13 @@ class WinMouseController:
             return False
         inputs: list[INPUT] = []
         for vk in vks:
+            scan = _get_scan_code(vk)
             ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
-            inputs.append(self._make_key_input(vk=vk, flags=ext))
+            inputs.append(self._make_key_input(vk=vk, scan=scan, flags=ext))
         for vk in reversed(vks):
+            scan = _get_scan_code(vk)
             ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
-            inputs.append(self._make_key_input(vk=vk, flags=ext | KEYEVENTF_KEYUP))
+            inputs.append(self._make_key_input(vk=vk, scan=scan, flags=ext | KEYEVENTF_KEYUP))
         self._dispatch(inputs)
         return True
 
