@@ -1,6 +1,6 @@
 # Remote Mouse — Phone-to-Windows Trackpad
 
-**Version:** `v1.1.0`
+**Version:** `v1.1.2`
 
 > Turn any Android phone or iPhone into a wireless trackpad, scroll wheel, and quick keyboard for your Windows laptop over Wi-Fi or a mobile hotspot — with **1-click setup**.
 
@@ -14,7 +14,7 @@
 2. **Download this project:**
    - Click **Code -> Download ZIP** on GitHub and extract it, **or** clone it:
      ```bash
-     git clone https://github.com/YOUR_USERNAME/remote-mouse.git
+     git clone https://github.com/siddharthkarole19/Remote-Mouse.git
      ```
 3. **Launch with 1 click:**  
    - **Recommended (works with Windows 11 Smart App Control):**  
